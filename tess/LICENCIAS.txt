@@ -1,0 +1,4 @@
+Componentes de terceros incluidos para uso sin conexión:
+- tesseract.js 5.1.1 y tesseract.js-core 5.1.1 (Apache License 2.0) - https://github.com/naptha/tesseract.js
+- Datos de idioma eng.traineddata (4.0.0_best_int) (Apache License 2.0) - https://github.com/tesseract-ocr/tessdata_best
+- jsPDF 2.5.2 (MIT) - carpeta lib - https://github.com/parallax/jsPDF
