@@ -211,6 +211,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
     </div>
     <div class="card">
       <div class="nota" id="tplInfo" style="margin:0 0 10px"></div>
+      <div class="nota" id="verInfo" style="margin:0 0 10px"></div>
       <button class="btn sec sm" id="bBorrarTpl" style="width:100%">Olvidar etiquetas aprendidas</button>
       <button class="btn sec sm" id="bRecuperar" style="width:100%;margin-top:8px">Recuperar última lista (envío o día anterior)</button>
     </div>
@@ -774,6 +775,20 @@ $('#bVaciarLista').onclick=function(){confirmar('Vaciar lista','Se borrarán las
 /* ---------- uso sin conexión ---------- */
 try{if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(){window.__swListo=true;});}}catch(e){}
 
+/* ---------- versión: se actualiza sola al abrir ---------- */
+var BUILD='2026-12-20-4';
+function buscarVersion(){
+  if(!navigator.onLine)return;
+  fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
+    var m=/var BUILD='([^']+)'/.exec(t);
+    if(!m||m[1]===BUILD)return;
+    if(!$('#vLista').classList.contains('hidden')){location.reload();}
+    else toast('Hay una versión nueva: se aplicará al volver a la lista',5000);
+  }).catch(function(){});
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)buscarVersion();});
+window.addEventListener('online',buscarVersion);
+
 /* ---------- nuevo día: pantalla limpia ---------- */
 function nuevoDia(){
   if(S.dia&&S.dia!==hoyK()&&S.lista.length){
@@ -785,7 +800,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$(
 
 /* ---------- arranque ---------- */
 DB.open().then(function(){return DB.get('estado');}).then(function(e){if(e&&Array.isArray(e.lista)){S=e;mig(S.lista);if(S.ultimo)mig(S.ultimo.lista);}}).catch(function(){toast('Aviso: sin almacenamiento local, los datos se perderán al cerrar',5000);}).then(function(){
-  nuevoDia();iconos();renderLista();ver('vLista');
+  nuevoDia();iconos();renderLista();ver('vLista');buscarVersion();try{var vi=$('#verInfo');if(vi)vi.textContent='Versión '+BUILD;}catch(e){}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 });
 })();
