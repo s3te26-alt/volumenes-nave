@@ -37,6 +37,7 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-sy
 @media (prefers-reduced-motion:reduce){.hero .camion,.hero .rayas,.hero .nube,.hero .ciudad{animation:none}}
 .hb{border:0;border-radius:24px;padding:22px 18px;color:#fff;text-align:left;display:flex;align-items:center;gap:16px;min-height:150px;width:100%;box-shadow:0 8px 20px rgba(15,61,110,.28);font:inherit;cursor:pointer}
 .hb.m{background:linear-gradient(135deg,#0f3d6e 0%,#1e6bb8 100%)}
+.hb.p{background:linear-gradient(135deg,#4527a0 0%,#8e44ec 100%);box-shadow:0 8px 20px rgba(69,39,160,.3)}
 .hb.r{background:linear-gradient(135deg,#b3261e 0%,#ff7a18 100%);box-shadow:0 8px 20px rgba(179,38,30,.28)}
 .hb:active{transform:scale(.98)}
 .hb .bi{width:76px;height:76px;border-radius:22px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}
@@ -171,6 +172,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       </div>
       <button class="hb m" id="hMed"><svg class="fondo" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="0.8" y="7.5" width="22.4" height="9" rx="1.6"/><path d="M4.5 7.5v3.6M8 7.5v2.3M11.5 7.5v3.6M15 7.5v2.3M18.5 7.5v3.6"/></g></svg><span class="bi"><svg viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="0.8" y="7.5" width="22.4" height="9" rx="1.6"/><path d="M4.5 7.5v3.6M8 7.5v2.3M11.5 7.5v3.6M15 7.5v2.3M18.5 7.5v3.6"/></g></svg></span><div><b>Mediciones y volúmenes</b><span class="d">Medir los bultos y calcular los m³</span><em id="hMedN"></em></div></button>
       <button class="hb r" id="hRot"><svg class="fondo" viewBox="0 0 24 24"><path d="M3 6.5H12L10.5 10.5 13 13.5 11 16.5 11.5 20.5H3z"/><path d="M14.5 7 13.2 10.7 15.8 13.7 13.8 16.8 14.3 21H21V7z"/><path d="M11 2.5l.6 1.8M15.5 2.8l-.8 1.7M19 3.5l-1 1.3"/></svg><span class="bi"><svg viewBox="0 0 24 24"><path d="M3 6.5H12L10.5 10.5 13 13.5 11 16.5 11.5 20.5H3z"/><path d="M14.5 7 13.2 10.7 15.8 13.7 13.8 16.8 14.3 21H21V7z"/><path d="M11 2.5l.6 1.8M15.5 2.8l-.8 1.7M19 3.5l-1 1.3"/></svg></span><div><b>Roturas y averías</b><span class="d">Fotografiar los daños de la mercancía</span><em id="hRotN"></em></div></button>
+      <button class="hb p" id="hPal"><svg class="fondo" viewBox="0 0 24 24"><path d="M2 19h20v2.5H2z"/><path d="M4 19v-2h4v2M10 19v-2h4v2M16 19v-2h4v2"/><rect x="5" y="9" width="14" height="8" rx="1"/><path d="M12 9v8M5 13h14"/><path d="M12 1.5l3.5 5h-7z"/></svg><span class="bi"><svg viewBox="0 0 24 24"><path d="M2 19h20v2.5H2z"/><path d="M4 19v-2h4v2M10 19v-2h4v2M16 19v-2h4v2"/><rect x="5" y="9" width="14" height="8" rx="1"/><path d="M12 9v8M5 13h14"/><path d="M12 1.5l3.5 5h-7z"/></svg></span><div><b>Palets mal colocados</b><span class="d">Fotografiar mercancía fuera de su zona</span><em id="hPalN"></em></div></button>
     </div>
   </section>
 
@@ -269,6 +271,35 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
     </div>
     <button class="btn dng hidden" id="rBorrar" style="width:100%">Eliminar esta avería</button>
   </section>
+  <!-- PALETS MAL COLOCADOS -->
+  <section id="vPLista" class="hidden">
+    <div id="pVaciaWrap" class="hidden" style="padding:0 12px 10px"><button class="btn dng sm" id="bVaciarPLista" style="width:100%">Vaciar lista actual</button></div>
+    <div id="pItems"></div>
+    <div class="vacio" id="pVacia">
+      <p><b>Sin palets mal colocados</b></p>
+      <p>Pulsa <b>Añadir</b> para fotografiar la etiqueta del palet y dónde lo has encontrado.</p>
+    </div>
+  </section>
+  <section id="vPForm" class="hidden">
+    <div class="card">
+      <h3>1 · Etiqueta (para ver el destino)</h3>
+      <button class="btn pri big" id="pFotoEtiq"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="pEtqTxt">Fotografiar etiqueta</span></button>
+      <div class="fotos hidden" id="pEtqWrap" style="grid-template-columns:1fr;margin:10px 0 0"><div class="th" style="aspect-ratio:16/9"><img id="pEtqThumb" alt="Etiqueta"><button id="pEtqQuitar" aria-label="Quitar">×</button></div></div>
+    </div>
+    <div class="card">
+      <h3>2 · Zona donde lo has encontrado</h3>
+      <input type="text" id="pZona" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="Ej.: MUELLE 3, PASILLO B, ZONA FRÍO">
+      <div class="chips" id="pZonas" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h3>3 · Fotos de dónde está colocado</h3>
+      <div class="fotos" id="pFotos"></div>
+      <div style="display:flex;gap:8px"><button class="btn pri" id="pBtnCam" style="flex:1"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Hacer foto</button><button class="btn sec" id="pBtnGal" style="flex:1">De la galería</button></div>
+      <div class="nhd"><label class="l" style="margin:0">Observaciones (opcional)</label><button type="button" class="mic micn" data-t="pNota" aria-label="Dictar observaciones por voz"><svg class="im" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/></svg><svg class="is" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="mt">Dictar</span></button></div>
+      <textarea id="pNota" rows="3" style="font-size:16px" placeholder="Ej.: palet en medio del pasillo, bloquea la salida…"></textarea>
+    </div>
+    <button class="btn dng hidden" id="pBorrar" style="width:100%">Eliminar este palet</button>
+  </section>
 </main>
 
 <nav class="bar" id="barLista">
@@ -283,6 +314,15 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
   <button class="btn ghost" id="rCancelar">Cancelar</button>
   <button class="btn sec" id="rGuardar">Guardar y volver a la lista</button>
   <button class="btn acc" id="rSigue">Guardar y añadir otra</button>
+</nav>
+<nav class="bar hidden" id="barPLista">
+  <button class="btn sec" id="bPEnviar"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Finalizar y enviar</button>
+  <button class="btn acc" id="bPNueva"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Añadir</button>
+</nav>
+<nav class="bar hidden" id="barPForm">
+  <button class="btn ghost" id="pCancelar">Cancelar</button>
+  <button class="btn sec" id="pGuardar">Guardar y volver a la lista</button>
+  <button class="btn acc" id="pSigue">Guardar y añadir otro</button>
 </nav>
 <nav class="bar hidden" id="barForm">
   <button class="btn ghost" id="bCancelar">Cancelar</button>
@@ -312,6 +352,8 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <input type="text" id="cOper" autocomplete="off">
       <label class="l">Email de destino</label>
       <input type="email" id="cDest" autocomplete="off" autocapitalize="none" placeholder="oficina@tuempresa.es">
+      <label class="l">Email para «Palets mal colocados» (el tuyo)</label>
+      <input type="email" id="cDestPal" autocomplete="off" autocapitalize="none" placeholder="tu.correo@tuempresa.es">
       <label class="l">Al abrir el correo, copiar al portapapeles</label>
       <select id="cCopiar"><option value="destino">El destinatario</option><option value="asunto">El asunto</option></select>
       <div class="nota">Al enviar se copia al portapapeles para que lo pegues en "Para".</div>
@@ -330,6 +372,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <div class="nota" id="tplInfo" style="margin:0 0 10px"></div>
       <div class="nota" id="verInfo" style="margin:0 0 10px"></div>
       <button class="btn sec sm" id="bBorrarTpl" style="width:100%">Olvidar etiquetas aprendidas</button>
+      <button class="btn sec sm hidden" id="bRecuperarPal" style="width:100%;margin-top:8px">Recuperar última lista de palets mal colocados</button>
       <button class="btn sec sm" id="bRecuperarRot" style="width:100%;margin-top:8px">Recuperar última lista de roturas y averías</button>
       <button class="btn sec sm" id="bRecuperar" style="width:100%;margin-top:8px">Recuperar última lista (envío o día anterior)</button>
     </div>
@@ -343,6 +386,9 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
 <input type="file" id="inEtiq" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="inFoto" accept="image/*" multiple class="hidden">
 <input type="file" id="inREtiq" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="inPEtiq" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="inPCam" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="inPGal" accept="image/*" multiple class="hidden">
 <input type="file" id="inRCam" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="inRGal" accept="image/*" multiple class="hidden">
 
@@ -369,7 +415,7 @@ var DB={db:null,mem:{},
   get:function(k){var s=this;if(!s.db)return Promise.resolve(s.mem[k]);return new Promise(function(res,rej){var q=s.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};});},
   set:function(k,v){var s=this;if(!s.db){s.mem[k]=v;return Promise.resolve();}return new Promise(function(res,rej){var t=s.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=function(){res();};t.onerror=function(){rej(t.error);};});}
 };
-var S={lista:[],ultimo:null,rot:[],rotUltimo:null};
+var S={lista:[],ultimo:null,rot:[],rotUltimo:null,pal:[],palUltimo:null};
 var cfg=Object.assign({operario:'',destino:'',server:'',clave:'',modo:'correo',copiar:'destino'},jget('vol_cfg',{}));
 var tpls=jget('vol_tpl',[]);
 var hoyK=function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
@@ -381,14 +427,14 @@ function toast(m,ms){var t=$('#toast');t.textContent=m;t.classList.remove('hidde
 function dlg(titulo,cuerpo,botones){return new Promise(function(res){var m=$('#modal');$('#mTit').textContent=titulo;$('#mBody').innerHTML=cuerpo;var bx=$('#mBtns');bx.innerHTML='';botones.forEach(function(b){var el=document.createElement('button');el.className='btn '+(b.cls||'sec');el.textContent=b.t;el.onclick=function(){m.classList.add('hidden');res(b.v);};bx.appendChild(el);});m.classList.remove('hidden');});}
 function confirmar(t,msg,ok,danger){return dlg(t,'<p>'+esc(msg)+'</p>',[{t:'Cancelar',v:false,cls:'ghost'},{t:ok||'Aceptar',v:true,cls:danger?'dng':'pri'}]);}
 function carga(on,txt){$('#carga').classList.toggle('hidden',!on);if(txt)$('#cargaTxt').textContent=txt;}
-var VIEW='vHome',VISTAS=['vHome','vLista','vForm','vRLista','vRForm'],BARRAS={vLista:'barLista',vForm:'barForm',vRLista:'barRLista',vRForm:'barRForm'};
-var TITULOS={vHome:'Aplicación de almacén',vLista:'Mediciones y volúmenes',vForm:'Mediciones y volúmenes',vRLista:'Roturas y averías',vRForm:'Roturas y averías'};
-function ver(v){if(v!=='vForm'&&v!=='vRForm'&&typeof cerrarMic==='function')cerrarMic();
+var VIEW='vHome',VISTAS=['vHome','vLista','vForm','vRLista','vRForm','vPLista','vPForm'],BARRAS={vLista:'barLista',vForm:'barForm',vRLista:'barRLista',vRForm:'barRForm',vPLista:'barPLista',vPForm:'barPForm'};
+var TITULOS={vHome:'Aplicación de almacén',vLista:'Mediciones y volúmenes',vForm:'Mediciones y volúmenes',vRLista:'Roturas y averías',vRForm:'Roturas y averías',vPLista:'Palets mal colocados',vPForm:'Palets mal colocados'};
+function ver(v){if(v!=='vForm'&&v!=='vRForm'&&v!=='vPForm'&&typeof cerrarMic==='function')cerrarMic();
   VIEW=v;
   VISTAS.forEach(function(id){$('#'+id).classList.toggle('hidden',id!==v);});
-  ['barLista','barForm','barRLista','barRForm'].forEach(function(b){$('#'+b).classList.toggle('hidden',BARRAS[v]!==b);});
+  ['barLista','barForm','barRLista','barRForm','barPLista','barPForm'].forEach(function(b){$('#'+b).classList.toggle('hidden',BARRAS[v]!==b);});
   $('#bAtras').classList.toggle('hidden',v==='vHome');$('#tit').textContent=TITULOS[v];$('#sub').textContent='';
-  if(v==='vHome')renderHome();else if(v==='vLista')renderLista();else if(v==='vRLista')renderRLista();
+  if(v==='vHome')renderHome();else if(v==='vLista')renderLista();else if(v==='vRLista')renderRLista();else if(v==='vPLista')renderPLista();
   window.scrollTo(0,0);
 }
 function renderHome(){
@@ -396,6 +442,7 @@ function renderHome(){
   $('#hSaludo').textContent=(h<13?'Buenos días':h<20?'Buenas tardes':'Buenas noches')+(n?', '+n:'');
   $('#hMedN').textContent=a?(a+' expedición'+(a>1?'es':'')+' hoy'):'';
   $('#hRotN').textContent=b?(b+' avería'+(b>1?'s':'')+' hoy'):'';
+  var c=S.pal.length;$('#hPalN').textContent=c?(c+' palet'+(c>1?'s':'')+' hoy'):'';
 }
 
 /* ---------- lista ---------- */
@@ -804,13 +851,13 @@ function prepararCorreo(){
   });
 }
 function abrirCorreo(p){
-  try{var cc=cfg.copiar==='asunto'?p.asunto:cfg.destino;if(cc&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cc).catch(function(){});}catch(e){}
+  try{var cc=cfg.copiar==='asunto'?p.asunto:(p.destino||cfg.destino);if(cc&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cc).catch(function(){});}catch(e){}
   if(navigator.canShare&&navigator.canShare({files:p.files})){
     return navigator.share({title:p.asunto,text:p.cuerpo,files:p.files}).then(function(){return true;}).catch(function(e){if(e&&e.name==='AbortError')return false;throw e;});
   }
   var a=document.createElement('a');a.href=URL.createObjectURL(p.files[0]);a.download=p.files[0].name;document.body.appendChild(a);a.click();a.remove();
   toast('PDF descargado: adjúntalo al correo.',5000);
-  location.href='mailto:'+encodeURIComponent(cfg.destino||'')+'?subject='+encodeURIComponent(p.asunto)+'&body='+encodeURIComponent(p.cuerpo);
+  location.href='mailto:'+encodeURIComponent(p.destino||cfg.destino||'')+'?subject='+encodeURIComponent(p.asunto)+'&body='+encodeURIComponent(p.cuerpo);
   return Promise.resolve(true);
 }
 function vaciarTras(){S.ultimo={ts:Date.now(),lista:S.lista};S.lista=[];guardar();renderLista();}
@@ -854,11 +901,12 @@ function intentarEnvio(){
 function abrirAjustes(){
   $('#cOper').value=cfg.operario;$('#cDest').value=cfg.destino;$('#cModo').value=cfg.modo;$('#cCopiar').value=cfg.copiar||'destino';$('#cardServer').classList.toggle('hidden',cfg.modo!=='servidor');$('#offInfo').textContent=window.__swListo?'Preparada para usar sin conexión.':(window.isSecureContext?'Preparando el uso sin conexión… (abre la app una vez con internet).':'Uso sin conexión no disponible: la app se abrió sin HTTPS.');$('#cServer').value=cfg.server;$('#cClave').value=cfg.clave;
   $('#tplInfo').textContent=tpls.length?('Etiquetas aprendidas: '+tpls.length+'. Cuantas más corrijas, mejor reconoce.'):'Aún no ha aprendido ninguna etiqueta.';
+  $('#bRecuperarPal').classList.toggle('hidden',!(S.palUltimo&&S.palUltimo.lista&&S.palUltimo.lista.length));$('#cDestPal').value=cfg.destinoPal||'';
   $('#bRecuperarRot').classList.toggle('hidden',!(S.rotUltimo&&S.rotUltimo.lista&&S.rotUltimo.lista.length));
   $('#bRecuperar').classList.toggle('hidden',!(S.ultimo&&S.ultimo.lista&&S.ultimo.lista.length));
   $('#vAjustes').classList.remove('hidden');
 }
-function guardarCfg(){cfg.modo=$('#cModo').value;cfg.copiar=$('#cCopiar').value;cfg.operario=$('#cOper').value.trim();cfg.destino=$('#cDest').value.trim();cfg.server=$('#cServer').value.trim();cfg.clave=$('#cClave').value.trim();jset('vol_cfg',cfg);}
+function guardarCfg(){cfg.modo=$('#cModo').value;cfg.copiar=$('#cCopiar').value;cfg.operario=$('#cOper').value.trim();cfg.destino=$('#cDest').value.trim();cfg.destinoPal=$('#cDestPal').value.trim();cfg.server=$('#cServer').value.trim();cfg.clave=$('#cClave').value.trim();jset('vol_cfg',cfg);}
 
 
 /* ---------- ROTURAS Y AVERÍAS ---------- */
@@ -1173,7 +1221,7 @@ try{if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWo
 /* eventos roturas */
 $('#hMed').onclick=function(){ver('vLista');};
 $('#hRot').onclick=function(){ver('vRLista');};
-$('#bAtras').onclick=function(){if(VIEW==='vForm')ver('vLista');else if(VIEW==='vRForm')ver('vRLista');else ver('vHome');};
+$('#bAtras').onclick=function(){if(VIEW==='vForm')ver('vLista');else if(VIEW==='vRForm')ver('vRLista');else if(VIEW==='vPForm')ver('vPLista');else ver('vHome');};
 $('#bRNueva').onclick=function(){abrirRForm(null);};
 $('#rCancelar').onclick=function(){ver('vRLista');};
 $('#rGuardar').onclick=function(){guardarRot(false);};
@@ -1196,14 +1244,128 @@ $('#rItems').onclick=function(e){var it=e.target.closest('.it');if(!it)return;va
 $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán las '+S.rot.length+' averías de la lista actual. Podrás recuperarlas desde Ajustes.','Vaciar',true).then(function(ok){if(!ok)return;vaciarRotTras();toast('Lista vaciada');});};
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
+/* ---------- PALETS MAL COLOCADOS ---------- */
+var P=null;
+function horaES(ts){var d=new Date(ts||Date.now());return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+function fechaDe(ts){var d=new Date(ts||Date.now());return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
+function renderPLista(){
+  var L=S.pal;
+  if(VIEW==='vPLista')$('#sub').textContent=L.length?(L.length+' palet'+(L.length>1?'s':'')+' hoy'):'Sin palets mal colocados';
+  $('#pVacia').classList.toggle('hidden',L.length>0);$('#pVaciaWrap').classList.toggle('hidden',!L.length);
+  $('#pItems').innerHTML=L.slice().reverse().map(function(e){
+    var im=(e.etq?[e.etq]:[]).concat(e.fotos);
+    return '<div class="it" style="border-left-color:#7c3aed" data-id="'+e.id+'"><div class="r1"><span class="num">'+esc(e.zona)+'</span><span class="vol">'+horaES(e.ts)+'</span></div>'+
+      '<div class="r3"><span class="tg">'+(e.etq?'etiqueta + ':'sin etiqueta · ')+e.fotos.length+' foto'+(e.fotos.length===1?'':'s')+'</span></div>'+
+      (e.nota?'<div class="r2">'+esc(e.nota.length>120?e.nota.slice(0,120)+'…':e.nota)+'</div>':'')+
+      (im.length?'<div class="mini">'+im.slice(0,4).map(function(f){return '<img src="'+f+'" alt="">';}).join('')+(im.length>4?'<span>+'+(im.length-4)+'</span>':'')+'</div>':'')+'</div>';
+  }).join('');
+  $('#bPEnviar').disabled=!L.length;
+}
+function renderPForm(){
+  $('#pFotos').innerHTML=P.fotos.map(function(f,i){return '<div class="th"><img src="'+f+'" alt=""><button data-i="'+i+'" aria-label="Quitar">×</button></div>';}).join('');
+  $('#pFotos').classList.toggle('hidden',!P.fotos.length);
+  var hay=P.fotos.length>0;
+  $('#pBtnCam').innerHTML=(hay?'<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>')+(hay?'Añadir otra foto':'Hacer foto');
+  $('#pBtnGal').textContent=hay?'Añadir de la galería':'De la galería';$('#pBtnCam').className='btn '+(hay?'acc':'pri');
+  $('#pEtqWrap').classList.toggle('hidden',!P.etq);if(P.etq)$('#pEtqThumb').src=P.etq;
+  $('#pEtqTxt').textContent=P.etq?'Repetir foto de la etiqueta':'Fotografiar etiqueta';$('#pFotoEtiq').className='btn '+(P.etq?'sec':'pri')+' big';
+}
+function renderZonas(){var z=cfg.zonas||[];$('#pZonas').innerHTML=z.map(function(n){return '<button type="button" class="chip" data-z="'+esc(n)+'">'+esc(n)+'</button>';}).join('');}
+function abrirPForm(rec){
+  P={id:rec?rec.id:null,ts:rec?rec.ts:null,etq:rec?rec.etq:null,fotos:rec?rec.fotos.slice():[]};
+  $('#pZona').value=rec?rec.zona:'';$('#pNota').value=rec?(rec.nota||''):'';
+  $('#pBorrar').classList.toggle('hidden',!rec);$('#pSigue').classList.toggle('hidden',!!rec);
+  renderZonas();renderPForm();ver('vPForm');
+}
+function guardarPal(sigue){
+  var zona=$('#pZona').value.trim().replace(/\s+/g,' ').toUpperCase(),nota=$('#pNota').value.trim();
+  if(!zona){toast('Indica la zona donde lo has encontrado');$('#pZona').focus();return;}
+  if(!P.etq&&!P.fotos.length){toast('Añade la foto de la etiqueta o alguna foto del palet');return;}
+  var rec={id:P.id||uid(),zona:zona,etq:P.etq,fotos:P.fotos.slice(),nota:nota,ts:P.ts||Date.now()};
+  if(P.id)S.pal=S.pal.map(function(e){return e.id===P.id?rec:e;});else S.pal.push(rec);
+  var z=(cfg.zonas||[]).filter(function(n){return n!==zona;});z.unshift(zona);cfg.zonas=z.slice(0,10);jset('vol_cfg',cfg);
+  guardar();renderPLista();toast('Guardado · '+zona,2200);
+  if(sigue)abrirPForm(null);else ver('vPLista');
+}
+function sellarZona(url,zona,sub){return new Promise(function(res){var im=new Image();im.onload=function(){
+  var W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');g.drawImage(im,0,0,W,H);
+  var base=Math.max(40,Math.round(Math.min(W,H)*0.075)),bh=Math.round(base*2.05),m=Math.round(base*0.45),fs=Math.round(base*1.0),txt='ZONA: '+zona;
+  g.fillStyle='#d00000';g.fillRect(0,0,W,bh);g.fillStyle='#8f0000';g.fillRect(0,bh,W,Math.max(3,Math.round(base*0.08)));
+  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#ffe600';
+  g.font='bold '+fs+'px Arial,Helvetica,sans-serif';while(g.measureText(txt).width>W-2*m&&fs>14){fs-=2;g.font='bold '+fs+'px Arial,Helvetica,sans-serif';}
+  g.fillText(txt,m,bh*0.36);
+  var f2=Math.round(base*0.5);g.font='bold '+f2+'px Arial,Helvetica,sans-serif';while(g.measureText(sub).width>W-2*m&&f2>10){f2-=1;g.font='bold '+f2+'px Arial,Helvetica,sans-serif';}
+  g.fillText(sub,m,bh*0.78);
+  res(c.toDataURL('image/jpeg',0.84));};im.onerror=function(){res(url);};im.src=url;});}
+function prepararPal(){
+  var files=[],lineas=[],jobs=[],usados={},nf=0,bytes=0,res=[];
+  S.pal.forEach(function(e,ei){
+    var zs=e.zona.replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]+/g,'_').replace(/^_+|_+$/g,'')||'zona',pre='PALET_'+(ei+1)+'_'+zs;
+    var imgs=[];if(e.etq)imgs.push({u:e.etq,n:pre+'_etiqueta',t:'ETIQUETA'});
+    e.fotos.forEach(function(f,i){imgs.push({u:f,n:pre+'_foto'+(i+1),t:'FOTO '+(i+1)+' de '+e.fotos.length});});
+    var nombres=[];
+    imgs.forEach(function(x){var k=x.n,c=1;while(usados[k]){c++;k=x.n+'_'+c;}usados[k]=1;x.k=k+'.jpg';nombres.push(x.k);
+      var sub='PALET '+(ei+1)+' de '+S.pal.length+' · '+x.t+' · '+fechaDe(e.ts)+' '+horaES(e.ts);
+      jobs.push(sellarZona(x.u,e.zona,sub).then(function(st){res.push({ei:ei,k:x.k,st:st});}));});
+    lineas.push('- Palet '+(ei+1)+' · zona '+e.zona+' · hallado a las '+horaES(e.ts)+' ('+nombres.length+' foto'+(nombres.length===1?'':'s')+')'+(e.nota?'\n  Observaciones: '+e.nota.replace(/\n+/g,' '):''));
+  });
+  return Promise.all(jobs).then(function(){
+    res.sort(function(a,b){return a.ei-b.ei;});
+    res.forEach(function(r){var fl=dataFile(r.st,r.k);files.push(fl);bytes+=fl.size;nf++;});
+    return {mb:bytes/1048576,nf:nf,files:files,destino:cfg.destinoPal||cfg.destino,asunto:'Palets mal colocados en la nave - '+fechaES(),
+      cuerpo:'Palets mal colocados en la nave ('+fechaES()+'). Cada foto lleva arriba una franja roja con la zona donde se encontró el palet, para revisar las cámaras de esa zona a la hora indicada.\n\nPALETS:\n'+lineas.join('\n')+(cfg.operario?'\n\nOperario: '+cfg.operario:'')};
+  });
+}
+function vaciarPalTras(){S.palUltimo={ts:Date.now(),lista:S.pal};S.pal=[];guardar();renderPLista();}
+function enviarPal(){
+  if(!S.pal.length)return;
+  carga(true,'Preparando las fotos…');
+  prepararPal().then(function(p){
+    carga(false);
+    var copia=cfg.copiar==='asunto'?'el <b>asunto</b>':'el <b>destinatario</b>';
+    return dlg('Fotos listas','<p><b>'+S.pal.length+'</b> palet'+(S.pal.length>1?'s':'')+' · '+p.nf+' foto'+(p.nf===1?'':'s')+' ('+p.mb.toFixed(1)+' MB).</p>'+(p.mb>20?'<p style="color:#c62828"><b>Atención: el correo pesa más de 20 MB y puede ser rechazado. Envía por partes.</b></p>':'')+
+      '<p style="margin-bottom:2px">Para: <b>'+(p.destino?esc(p.destino):'(configúralo en Ajustes)')+'</b></p><p style="margin-top:2px">Asunto: <b>'+esc(p.asunto)+'</b></p>'+
+      '<p style="font-size:14px;color:#5b6877">El móvil no deja rellenar «Para» ni «Asunto» cuando hay adjuntos. Al pulsar «Abrir correo» se copia '+copia+': toca el campo y pulsa <b>Pegar</b>.</p>',
+      [{t:'Cancelar',v:false,cls:'ghost'},{t:'Abrir correo',v:true,cls:'pri'}]).then(function(ok){
+        if(!ok)return;
+        return abrirCorreo(p).then(function(hecho){
+          if(!hecho)return;
+          return dlg('Fotos enviadas','<p>Si has enviado el correo, ya puedes vaciar la lista ahora.</p><p style="color:#5b6877">Si prefieres no hacerlo, no pasa nada: la lista se vaciará sola mañana, la primera vez que abras la app.</p>',[{t:'Dejarla por ahora',v:false,cls:'ghost'},{t:'Vaciar lista ahora',v:true,cls:'pri'}]).then(function(ok2){if(ok2){vaciarPalTras();toast('Lista vaciada. Recuperable en Ajustes.');}});
+        });
+      });
+  }).catch(function(err){carga(false);toast('No se pudo preparar el correo: '+(err&&err.message||'error'),5000);});
+}
+var addPFotos=function(e){
+  var fs=Array.prototype.slice.call(e.target.files);e.target.value='';var mine=P;
+  fs.reduce(function(p,f){return p.then(function(){if(mine.fotos.length>=12){toast('Máximo 12 fotos por palet');return;}return reducir(f,1600,0.75).then(function(r){mine.fotos.push(r.url);if(P===mine)renderPForm();});});},Promise.resolve()).catch(function(err){toast(err.message);});
+};
+$('#hPal').onclick=function(){ver('vPLista');};
+$('#bPNueva').onclick=function(){abrirPForm(null);};
+$('#pCancelar').onclick=function(){ver('vPLista');};
+$('#pGuardar').onclick=function(){guardarPal(false);};
+$('#pSigue').onclick=function(){guardarPal(true);};
+$('#bPEnviar').onclick=enviarPal;
+$('#pFotoEtiq').onclick=function(){$('#inPEtiq').click();};
+$('#inPEtiq').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f)return;var mine=P;reducir(f,1600,0.75).then(function(r){mine.etq=r.url;if(P===mine)renderPForm();}).catch(function(err){toast(err.message);});};
+$('#pEtqQuitar').onclick=function(){P.etq=null;renderPForm();};
+$('#pBtnCam').onclick=function(){if(P.fotos.length>=12){toast('Máximo 12 fotos por palet');return;}$('#inPCam').click();};
+$('#pBtnGal').onclick=function(){if(P.fotos.length>=12){toast('Máximo 12 fotos por palet');return;}$('#inPGal').click();};
+$('#inPCam').onchange=addPFotos;$('#inPGal').onchange=addPFotos;
+$('#pFotos').onclick=function(e){var b=e.target.closest('button');if(!b)return;P.fotos.splice(+b.dataset.i,1);renderPForm();};
+$('#pZonas').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;$('#pZona').value=b.dataset.z;};
+$('#pBorrar').onclick=function(){confirmar('Eliminar','¿Eliminar este palet de la lista?','Eliminar',true).then(function(ok){if(!ok)return;S.pal=S.pal.filter(function(e){return e.id!==P.id;});guardar();renderPLista();ver('vPLista');});};
+$('#pItems').onclick=function(e){var it=e.target.closest('.it');if(!it)return;var rec=S.pal.filter(function(x){return x.id===it.dataset.id;})[0];if(rec)abrirPForm(rec);};
+$('#bVaciarPLista').onclick=function(){confirmar('Vaciar lista','Se borrarán los '+S.pal.length+' palets de la lista actual. Podrás recuperarlos desde Ajustes.','Vaciar',true).then(function(ok){if(!ok)return;vaciarPalTras();toast('Lista vaciada');});};
+$('#bRecuperarPal').onclick=function(){confirmar('Recuperar palets mal colocados','Se añadirán a la lista actual los '+S.palUltimo.lista.length+' palets de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.pal=S.palUltimo.lista.concat(S.pal);S.palUltimo=null;guardar();renderPLista();$('#vAjustes').classList.add('hidden');toast('Recuperados');});};
+
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-41';
+var BUILD='2026-12-20-42';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
     var m=/var BUILD='([^']+)'/.exec(t);
     if(!m||m[1]===BUILD)return;
-    if(['vHome','vLista','vRLista'].indexOf(VIEW)>=0){location.reload();}
+    if(['vHome','vLista','vRLista','vPLista'].indexOf(VIEW)>=0){location.reload();}
     else toast('Hay una versión nueva: se aplicará al volver a la lista',5000);
   }).catch(function(){});
 }
@@ -1216,15 +1378,16 @@ function nuevoDia(){
     var hubo=false;
     if(S.lista.length){S.ultimo={ts:Date.now(),lista:S.lista};S.lista=[];hubo=true;}
     if(S.rot.length){S.rotUltimo={ts:Date.now(),lista:S.rot};S.rot=[];hubo=true;}
+    if(S.pal.length){S.palUltimo={ts:Date.now(),lista:S.pal};S.pal=[];hubo=true;}
     S.dia=hoyK();
-    if(hubo){guardar();renderLista();renderRLista();renderHome();toast('Nuevo día: listas limpias. Las de ayer se guardaron en Ajustes › Recuperar',6000);}
+    if(hubo){guardar();renderLista();renderRLista();renderPLista();renderHome();toast('Nuevo día: listas limpias. Las de ayer se guardaron en Ajustes › Recuperar',6000);}
   }
 }
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&['vHome','vLista','vRLista'].indexOf(VIEW)>=0)nuevoDia();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&['vHome','vLista','vRLista','vPLista'].indexOf(VIEW)>=0)nuevoDia();});
 
 /* ---------- arranque ---------- */
-DB.open().then(function(){return DB.get('estado');}).then(function(e){if(e&&Array.isArray(e.lista)){S=e;S.rot=S.rot||[];mig(S.lista);if(S.ultimo)mig(S.ultimo.lista);}}).catch(function(){toast('Aviso: sin almacenamiento local, los datos se perderán al cerrar',5000);}).then(function(){
-  nuevoDia();iconos();renderLista();renderRLista();ver('vHome');buscarVersion();try{var vi=$('#verInfo');if(vi)vi.textContent='Versión '+BUILD;}catch(e){}
+DB.open().then(function(){return DB.get('estado');}).then(function(e){if(e&&Array.isArray(e.lista)){S=e;S.rot=S.rot||[];S.pal=S.pal||[];mig(S.lista);if(S.ultimo)mig(S.ultimo.lista);}}).catch(function(){toast('Aviso: sin almacenamiento local, los datos se perderán al cerrar',5000);}).then(function(){
+  nuevoDia();iconos();renderLista();renderRLista();renderPLista();ver('vHome');buscarVersion();try{var vi=$('#verInfo');if(vi)vi.textContent='Versión '+BUILD;}catch(e){}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 });
 })();
