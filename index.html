@@ -230,8 +230,9 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
 var $=function(s,r){return (r||document).querySelector(s);};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var pn=function(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)&&n>0?n:0;};
-var fm=function(n,d){d=d==null?3:d;return n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});};
+var fm=function(n,d){d=d==null?2:d;return n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});};
 var fcm=function(n){return n.toLocaleString('es-ES',{maximumFractionDigits:1});};
+var fechaES=function(){var d=new Date();return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();};
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);};
 var norm=function(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');};
 var uniq=function(a){return a.filter(function(x,i){return a.indexOf(x)===i;});};
@@ -268,14 +269,14 @@ function renderLista(){
   var L=S.lista,tot=0,esp=0,p60=0,inc=0;
   L.forEach(function(e){tot+=e.vol;if(e.especial)esp++;if(e.pesar60)p60++;if(e.incompleta)inc++;});
   $('#sub').textContent=L.length?(L.length+' exp. · '+fm(tot)+' m³'+(inc?' · '+inc+' incompleta'+(inc>1?'s':''):'')):'Sin expediciones';
-  $('#resumen').innerHTML=L.length?('<div><b>'+L.length+'</b><span>expediciones</span></div><div><b>'+fm(tot)+'</b><span>m³ total</span></div>'+(inc?'<div class="inc"><b>'+inc+'</b><span>incompletas</span></div>':'')+(esp?'<div class="am"><b>'+esp+'</b><span>especiales</span></div>':'')+(p60?'<div class="rj"><b>'+p60+'</b><span>pesar (serv. 60)</span></div>':'')):'';
+  $('#resumen').innerHTML=L.length?('<div><b>'+L.length+'</b><span>expediciones</span></div><div><b>'+fm(tot)+'</b><span>m³ total</span></div>'+(inc?'<div class="inc"><b>'+inc+'</b><span>incompletas</span></div>':'')+(esp?'<div class="am"><b>'+esp+'</b><span>especiales</span></div>':'')+(p60?'<div class="rj"><b>'+p60+'</b><span>pesaje consola RF</span></div>':'')):'';
   $('#vacio').classList.toggle('hidden',L.length>0);
   $('#items').innerHTML=L.slice().reverse().map(function(e){
     return '<div class="it'+(e.incompleta?' inc':e.pesar60?' rj':e.especial?' am':'')+'" data-id="'+e.id+'"><div class="r1"><span class="num">'+esc(e.numero)+'</span><span class="vol">'+fm(e.vol)+' m³</span></div>'+
     '<div class="r2">'+esc(detalle(e))+'</div>'+
-    '<div class="r3">'+(e.incompleta?'<span class="tg inc">INCOMPLETA · '+nOk(e)+' de '+e.bultos+' bultos</span>':(e.bultos>1?'<span class="tg">'+e.bultos+' bultos</span>':''))+(e.especial?'<span class="tg am">ESPECIAL</span>':'')+(e.pesar60?'<span class="tg rj">PESAR · SERV. 60 (60 €)</span>':'')+(e.fotos.length?'<span class="tg">'+e.fotos.length+' foto'+(e.fotos.length>1?'s':'')+'</span>':'')+(e.nota?'<span class="tg">nota</span>':'')+'</div>'+
+    '<div class="r3">'+(e.incompleta?'<span class="tg inc">INCOMPLETA · '+nOk(e)+' de '+e.bultos+' bultos</span>':(e.bultos>1?'<span class="tg">'+e.bultos+' bultos</span>':''))+(e.especial?'<span class="tg am">ESPECIAL</span>':'')+(e.pesar60?'<span class="tg rj">LECTURA DE PESAJE · CONSOLA RF</span>':'')+(e.fotos.length?'<span class="tg">'+e.fotos.length+' foto'+(e.fotos.length>1?'s':'')+'</span>':'')+(e.nota?'<span class="tg">nota</span>':'')+'</div>'+
     (e.incompleta?'<div class="r4">Faltan '+(e.bultos-nOk(e))+' bulto(s) por medir. Toca para completarla.</div>':'')+
-    (e.pesar60?'<div class="r4">Hacer el pesaje en la consola virtual: se guarda como producto/servicio 60 y se cobran 60 € en hoja de ruta.</div>':'')+'</div>';
+    (e.pesar60?'<div class="r4">DEBES REALIZAR LECTURA DE PESAJE CON LA CONSOLA RF (producto/servicio 60: 60 € en hoja de ruta).</div>':'')+'</div>';
   }).join('');
   $('#bEnviar').disabled=!L.length;
 }
@@ -335,7 +336,7 @@ function calc(){
   if(!F.espManual)$('#fEsp').checked=m.o240.length>0;
   $('#espAuto').classList.toggle('hidden',!(m.o240.length&&$('#fEsp').checked&&!F.espManual));
   $('#aviso60').classList.toggle('hidden',!m.o400.length);
-  if(m.o400.length)$('#aviso60').textContent='Medida superior a 4 m '+(m.n>1?'en el bulto '+m.o400.join(', ')+'. ':'')+'Hacer el pesaje mediante la consola virtual para que se guarde como producto/servicio 60 y se cobren 60 € en hoja de ruta.';
+  if(m.o400.length)$('#aviso60').textContent='Medida superior a 4 m '+(m.n>1?'en el bulto '+m.o400.join(', ')+'. ':'. ')+'DEBES REALIZAR LECTURA DE PESAJE CON LA CONSOLA RF (se guarda como producto/servicio 60 y se cobran 60 € en hoja de ruta).';
   var h='';
   if(m.mx>1500)h='Medida muy grande ('+fcm(m.mx)+' cm). Revísala: las medidas van en centímetros.';
   else if(m.mx>0&&m.mx<10)h='Las medidas van en centímetros (cm). ¿Seguro que son tan pequeñas?';
@@ -522,7 +523,7 @@ function guardarExp(sigue){
     var rec={id:F.id||uid(),numero:numero,bultos:m.n,medidas:m.list.map(function(x){return {a:x.a,l:x.l,h:x.h};}),vol:m.vol,incompleta:m.ok<m.n,especial:$('#fEsp').checked,espManual:F.espManual,pesar60:m.o400.length>0,fotos:fotos,nota:$('#fNota').value.trim(),ts:F.ts||Date.now()};
     if(F.id){S.lista=S.lista.map(function(e){return e.id===F.id?rec:e;});}else{S.lista.push(rec);aprender(numero);}
     guardar();renderLista();
-    toast(rec.incompleta?'Guardada INCOMPLETA ('+m.ok+' de '+m.n+' bultos)':'Guardada · '+fm(rec.vol)+' m³'+(rec.pesar60?' · PESAR (serv. 60)':''),3200);
+    toast(rec.incompleta?'Guardada INCOMPLETA ('+m.ok+' de '+m.n+' bultos)':'Guardada · '+fm(rec.vol)+' m³'+(rec.pesar60?' · LECTURA PESAJE CONSOLA RF':''),3200);
     if(sigue)abrirForm(null);else ver('vLista');
   }
   if(dup){confirmar('Número repetido','Ya hay otra expedición con el número '+numero+' en la lista. ¿Guardar igualmente?','Guardar').then(function(ok){if(ok)fin();});}
@@ -542,12 +543,12 @@ function enviarServidor(p){
   }).catch(function(e){clearTimeout(to);if(e&&e.name==='AbortError')throw new Error('El servidor tardó demasiado.');if(e instanceof TypeError)throw new Error('No se pudo conectar con el servidor.');throw e;});
 }
 function textoResumen(){
-  var tot=0,l=S.lista.map(function(e){tot+=e.vol;return (e.incompleta?'*** INCOMPLETA ('+nOk(e)+' de '+e.bultos+' bultos medidos) *** ':'')+e.numero+' | '+detalle(e)+' | '+fm(e.vol)+' m3'+(e.especial?' | ESPECIAL':'')+(e.pesar60?' | PESAR EN CONSOLA VIRTUAL (serv. 60, 60 EUR)':'')+(e.nota?' | '+e.nota:'');});
-  return 'VOLUMENES NAVE - '+new Date().toLocaleString('es-ES')+(cfg.operario?'\nOperario: '+cfg.operario:'')+'\n\n'+l.join('\n')+'\n\nTOTAL: '+S.lista.length+' expediciones - '+fm(tot)+' m3';
+  var tot=0,l=S.lista.map(function(e){tot+=e.vol;return (e.incompleta?'*** INCOMPLETA ('+nOk(e)+' de '+e.bultos+' bultos medidos) *** ':'')+e.numero+' | '+detalle(e)+' | '+fm(e.vol)+' m3'+(e.especial?' | ESPECIAL':'')+(e.pesar60?' | DEBES REALIZAR LECTURA DE PESAJE CON LA CONSOLA RF':'')+(e.nota?' | '+e.nota:'');});
+  return 'VOLUMENES NAVE - '+new Date().toLocaleString('es-ES')+(cfg.operario?'\nOperario: '+cfg.operario:'')+'\n\n'+l.join('\n')+'';
 }
 function csv(){
-  var r=['Expedicion;Bulto;Ancho cm;Largo cm;Alto cm;Volumen bulto m3;Bultos declarados;Bultos medidos;Incompleta;Especial;Pesar servicio 60;Nota'];
-  S.lista.forEach(function(e){e.medidas.forEach(function(x,i){var ok=bok(x);r.push([e.numero,i+1,ok?x.a:'',ok?x.l:'',ok?x.h:'',ok?(x.a*x.l*x.h/1e6).toFixed(3):'',e.bultos,nOk(e),e.incompleta?'SI':'',e.especial?'SI':'',e.pesar60?'SI':'',(e.nota||'').replace(/[;\n\r]/g,' ')].join(';').replace(/(\d)\.(\d)/g,'$1,$2'));});});
+  var r=['Expedicion;Bulto;Ancho cm;Largo cm;Alto cm;Volumen bulto m3;Bultos declarados;Bultos medidos;Incompleta;Especial;Lectura pesaje consola RF;Nota'];
+  S.lista.forEach(function(e){e.medidas.forEach(function(x,i){var ok=bok(x);r.push([e.numero,i+1,ok?x.a:'',ok?x.l:'',ok?x.h:'',ok?(x.a*x.l*x.h/1e6).toFixed(2):'',e.bultos,nOk(e),e.incompleta?'SI':'',e.especial?'SI':'',e.pesar60?'SI':'',(e.nota||'').replace(/[;\n\r]/g,' ')].join(';').replace(/(\d)\.(\d)/g,'$1,$2'));});});
   return '\ufeff'+r.join('\r\n');
 }
 function dataFile(url,name){var p=url.split(','),bin=atob(p[1]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new File([u],name,{type:'image/jpeg'});}
@@ -596,7 +597,7 @@ function crearPDF(){
       var ins=[];
       if(e.incompleta)ins.push({t:'INCOMPLETA  '+nOk(e)+' de '+e.bultos+' bultos',bg:RED,fg:WHITE});
       if(e.especial)ins.push({t:'ESPECIAL',bg:[255,224,160],fg:[138,82,0]});
-      if(e.pesar60)ins.push({t:'PESAR EN CONSOLA  ·  SERV. 60',bg:[255,205,205],fg:RED});
+      if(e.pesar60)ins.push({t:'DEBES REALIZAR LECTURA DE PESAJE CON LA CONSOLA RF',bg:[255,205,205],fg:RED});
       if(!e.incompleta&&e.bultos>1)ins.push({t:e.bultos+' bultos',bg:[226,232,241],fg:GREY});
       if(ins.length){var rb=r;ops.push([rb,function(Y){var x=xi;font('bold',7.5);ins.forEach(function(b){var w=doc.getTextWidth(b.t)+5;fill(b.bg);doc.roundedRect(x,Y+rb,w,5,1.2,1.2,'F');ink(b.fg);T(b.t,x+2.5,Y+rb+3.5);x+=w+2;});}]);r+=8;}
       var items=e.medidas.map(function(x,k){return bok(x)?{t:'Bulto '+(k+1)+':   '+fcm(x.a)+' × '+fcm(x.l)+' × '+fcm(x.h)+' cm',v:fm(x.a*x.l*x.h/1e6)+' m³',ok:true}:{t:'Bulto '+(k+1)+':   SIN MEDIR',v:'',ok:false};});
@@ -604,7 +605,7 @@ function crearPDF(){
       ops.push([rm,function(Y){items.forEach(function(it,i){var cx=xi+(i%cols)*colW,cy=Y+rm+Math.floor(i/cols)*5+3.6;font(it.ok?'normal':'bold',9.5);ink(it.ok?INK:RED);T(it.t,cx,cy);if(it.ok){font('bold',9.5);ink(NAVY);T(it.v,cx+colW-(cols>1?4:0),cy,{align:'right'});}});}]);
       r+=rows*5+1.5;
       if(e.incompleta){var ri=r;ops.push([ri,function(Y){font('bold',9);ink(RED);T('Faltan '+(e.bultos-nOk(e))+' bulto(s) por medir: expedición pendiente de completar.',xi,Y+ri+3.4);}]);r+=5.5;}
-      if(e.pesar60){font('bold',8.5);var al=doc.splitTextToSize('Hay una medida superior a 4 m: hacer el pesaje mediante la consola virtual para que se guarde como producto/servicio 60 y cobrar 60 EUR en hoja de ruta.',wi),ra=r;ops.push([ra,function(Y){font('bold',8.5);ink(RED);T(al,xi,Y+ra+3.4);}]);r+=al.length*3.9+1.5;}
+      if(e.pesar60){font('bold',8.5);var al=doc.splitTextToSize('Hay una medida superior a 4 m. Se guarda como producto/servicio 60 y se cobran 60 EUR en hoja de ruta.',wi),ra=r;ops.push([ra,function(Y){font('bold',8.5);ink(RED);T(al,xi,Y+ra+3.4);}]);r+=al.length*3.9+1.5;}
       if(e.nota){font('italic',8.5);var nl=doc.splitTextToSize('Nota: '+e.nota,wi),rn=r;ops.push([rn,function(Y){font('italic',8.5);ink(GREY);T(nl,xi,Y+rn+3.4);}]);r+=nl.length*3.9+1.5;}
       if(e.fotos.length){
         var pw=(wi-6)/4,ph=31,rf=r+1;
@@ -624,17 +625,15 @@ function crearPDF(){
       y+=h+4;
     }
     cabecera(true);
-    var tw=(CW-4*3)/5,x=M;
-    tile(x,tw,String(L.length),'expediciones',NAVY,[234,242,251]);x+=tw+3;
-    tile(x,tw,fm(tot),'m³ en total',NAVY,[234,242,251]);x+=tw+3;
-    tile(x,tw,String(inc),'incompletas',inc?WHITE:GREY,inc?RED:[240,242,246],inc?WHITE:GREY);x+=tw+3;
-    tile(x,tw,String(esp),'especiales',esp?[138,82,0]:GREY,esp?[255,224,160]:[240,242,246]);x+=tw+3;
-    tile(x,tw,String(p60),'pesar (serv. 60)',p60?RED:GREY,p60?[255,205,205]:[240,242,246]);
-    y+=26;
+    if(inc||esp||p60){
+      var tw=(CW-2*3)/3,x=M;
+      tile(x,tw,String(inc),'incompletas',inc?WHITE:GREY,inc?RED:[240,242,246],inc?WHITE:GREY);x+=tw+3;
+      tile(x,tw,String(esp),'especiales',esp?[138,82,0]:GREY,esp?[255,224,160]:[240,242,246]);x+=tw+3;
+      tile(x,tw,String(p60),'lectura pesaje consola RF',p60?RED:GREY,p60?[255,205,205]:[240,242,246]);
+      y+=26;
+    }
     if(inc){fill(RED);doc.roundedRect(M,y,CW,10,2,2,'F');ink(WHITE);font('bold',10.5);T('ATENCIÓN: '+inc+' expedición'+(inc>1?'es':'')+' INCOMPLETA'+(inc>1?'S':'')+' (faltan bultos por medir)',M+5,y+6.6);y+=14;}
     L.forEach(tarjeta);
-    if(y+14>PH-16){doc.addPage();cabecera(false);}
-    fill(NAVY);doc.roundedRect(M,y,CW,12,2.5,2.5,'F');ink(WHITE);font('bold',11);T('TOTAL  ·  '+L.length+' expediciones',M+5,y+7.6);font('bold',13);T(fm(tot)+' m³',M+CW-5,y+7.8,{align:'right'});
     var n=doc.getNumberOfPages();
     for(var i=1;i<=n;i++){doc.setPage(i);line([200,208,220]);doc.setLineWidth(0.2);doc.line(M,PH-11,PW-M,PH-11);font('normal',8);ink(GREY);T('Volúmenes nave',M,PH-6.5);T('Página '+i+' de '+n,PW-M,PH-6.5,{align:'right'});}
     return doc;
@@ -646,7 +645,7 @@ function prepararCorreo(){
     var f=new Date().toISOString().slice(0,10),tot=0,inc=0;
     S.lista.forEach(function(e){tot+=e.vol;if(e.incompleta)inc++;});
     var blob=doc.output('blob');
-    return {mb:blob.size/1048576,inc:inc,files:[new File([blob],'informe_volumenes_'+f+'.pdf',{type:'application/pdf'}),new File([csv()],'volumenes_'+f+'.csv',{type:'text/csv'})],asunto:'Volúmenes nave '+new Date().toLocaleDateString('es-ES')+' - '+S.lista.length+' exp., '+fm(tot)+' m3'+(inc?' - '+inc+' INCOMPLETAS':'')};
+    return {mb:blob.size/1048576,inc:inc,files:[new File([blob],'mediciones_TDN_nave_'+fechaES().replace(/\//g,'-')+'.pdf',{type:'application/pdf'}),new File([csv()],'volumenes_'+f+'.csv',{type:'text/csv'})],asunto:'mediciones TDN en nave - '+fechaES()};
   });
 }
 function abrirCorreo(p){
@@ -664,14 +663,21 @@ function finalizar(){
   if(!S.lista.length)return;
   if(cfg.modo!=='servidor'){enviarCorreo();return;}
   var tot=S.lista.reduce(function(s,e){return s+e.vol;},0),p60=S.lista.filter(function(e){return e.pesar60;}).length,inc=S.lista.filter(function(e){return e.incompleta;}).length;
-  confirmar('Finalizar y enviar','Se enviarán '+S.lista.length+' expediciones ('+fm(tot)+' m³)'+(p60?', '+p60+' de ellas para pesar en consola virtual':'')+'.'+(inc?' ATENCIÓN: '+inc+' están INCOMPLETAS (faltan bultos por medir).':'')+' ¿Continuar?','Enviar').then(function(ok){if(ok)intentarEnvio();});
+  confirmar('Finalizar y enviar','Se enviarán '+S.lista.length+' expediciones ('+fm(tot)+' m³)'+(p60?', '+p60+' de ellas con lectura de pesaje en consola RF':'')+'.'+(inc?' ATENCIÓN: '+inc+' están INCOMPLETAS (faltan bultos por medir).':'')+' ¿Continuar?','Enviar').then(function(ok){if(ok)intentarEnvio();});
 }
 function enviarCorreo(){
   carga(true,'Generando informe PDF…');
   prepararCorreo().then(function(p){
     carga(false);
     var tot=S.lista.reduce(function(s,e){return s+e.vol;},0);
-    return dlg('Informe PDF listo','<p><b>'+S.lista.length+'</b> expediciones · <b>'+fm(tot)+' m³</b> ('+p.mb.toFixed(1)+' MB).</p>'+(p.inc?'<p style="color:#c62828"><b>ATENCIÓN: '+p.inc+' expedición(es) INCOMPLETA(S).</b></p>':'')+'<p>Se abrirá tu correo con el PDF y el CSV adjuntos. Elige la cuenta'+(cfg.destino?', pega la dirección en «Para» (ya está copiada)':', escribe el destinatario')+' y pulsa Enviar.</p>',[{t:'Cancelar',v:false,cls:'ghost'},{t:'Abrir correo',v:true,cls:'pri'}]).then(function(ok){
+    var pr=dlg('Informe PDF listo','<p><b>'+S.lista.length+'</b> expediciones ('+p.mb.toFixed(1)+' MB).</p>'+(p.inc?'<p style="color:#c62828"><b>ATENCIÓN: '+p.inc+' expedición(es) INCOMPLETA(S).</b></p>':'')+
+      '<p style="margin-bottom:2px">Para:</p><div style="display:flex;gap:6px;align-items:center"><b style="flex:1;word-break:break-all">'+(cfg.destino?esc(cfg.destino):'(configúralo en Ajustes)')+'</b><button class="btn sec sm" id="bCopD" style="flex:none">Copiar</button></div>'+
+      '<p style="margin-bottom:2px">Asunto:</p><div style="display:flex;gap:6px;align-items:center"><b style="flex:1">'+esc(p.asunto)+'</b><button class="btn sec sm" id="bCopA" style="flex:none">Copiar</button></div>'+
+      '<p style="font-size:14px;color:#5b6877">Al abrir el correo se adjuntan el PDF y el CSV. Si «Para» o «Asunto» salen vacíos, pégalos (el móvil no permite rellenarlos cuando hay archivos adjuntos).</p>',
+      [{t:'Cancelar',v:false,cls:'ghost'},{t:'Abrir correo',v:true,cls:'pri'}]);
+    var cp=function(id,txt){var b=$(id);if(b)b.onclick=function(){try{navigator.clipboard.writeText(txt).then(function(){toast('Copiado');},function(){toast('No se pudo copiar');});}catch(e){toast('No se pudo copiar');}};};
+    cp('#bCopD',cfg.destino||'');cp('#bCopA',p.asunto);
+    return pr.then(function(ok){
       if(!ok)return;
       return abrirCorreo(p).then(function(hecho){
         if(!hecho)return;
