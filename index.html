@@ -297,11 +297,9 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
     </div>
     <div class="card">
       <h3>2 · Zona donde lo has encontrado (tramo erróneo)</h3>
-      <input type="text" id="pZona" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="Ej.: MUELLE 3, PASILLO B, ZONA FRÍO">
-      <div class="chips" id="pZonas" style="margin-top:8px"></div>
+      <select id="pZona"></select>
       <label class="l">Zona correcta donde debe ir</label>
-      <input type="text" id="pZonaOk" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="Ej.: MUELLE 7, ZONA MADRID">
-      <div class="chips" id="pZonasOk" style="margin-top:8px"></div>
+      <select id="pZonaOk"></select>
     </div>
     <div class="card">
       <h3>3 · Fotos de dónde está colocado</h3>
@@ -1288,23 +1286,24 @@ function renderPForm(){
   $('#pEtqWrap').classList.toggle('hidden',!P.etq);if(P.etq)$('#pEtqThumb').src=P.etq;
   $('#pEtqTxt').textContent=P.etq?'Repetir foto de la etiqueta':'Fotografiar etiqueta';$('#pFotoEtiq').className='btn '+(P.etq?'sec':'pri')+' big';
 }
-function renderZonas(){var z=cfg.zonas||[],h=z.map(function(n){return '<button type="button" class="chip" data-z="'+esc(n)+'">'+esc(n)+'</button>';}).join('');$('#pZonas').innerHTML=h;$('#pZonasOk').innerHTML=h;}
+var ZONAS=['Zona 10','Zona 20-22','Zona 21','Zona 23','Zona 30','Zona 40','Zona 70','Talavera'];
+function renderZonas(){var h='<option value="">— Selecciona la zona —</option>'+ZONAS.map(function(n){return '<option>'+n+'</option>';}).join('');$('#pZona').innerHTML=h;$('#pZonaOk').innerHTML=h;}
+function setZona(sel,v){var i=ZONAS.map(function(x){return x.toUpperCase();}).indexOf(v||'');sel.value=i>=0?ZONAS[i]:'';}
 function abrirPForm(rec){
   P={id:rec?rec.id:null,ts:rec?rec.ts:null,tipo:rec?(rec.tipo||'Palet'):'Palet',etq:rec?rec.etq:null,fotos:rec?rec.fotos.slice():[]};
-  $('#pZona').value=rec?rec.zona:'';$('#pZonaOk').value=rec?(rec.zonaOk||''):'';setLoc(rec?(rec.loc||''):'');$('#pNota').value=rec?(rec.nota||''):'';
+  renderZonas();setZona($('#pZona'),rec?rec.zona:'');setZona($('#pZonaOk'),rec?rec.zonaOk:'');setLoc(rec?(rec.loc||''):'');$('#pNota').value=rec?(rec.nota||''):'';
   $('#pBorrar').classList.toggle('hidden',!rec);$('#pSigue').classList.toggle('hidden',!!rec);
   renderZonas();renderPForm();ver('vPForm');
 }
 function guardarPal(sigue){
-  var zona=$('#pZona').value.trim().replace(/\s+/g,' ').toUpperCase(),nota=$('#pNota').value.trim();
-  var loc=getLoc(),zonaOk=$('#pZonaOk').value.trim().replace(/\s+/g,' ').toUpperCase();
+  var zona=$('#pZona').value.toUpperCase(),nota=$('#pNota').value.trim();
+  var loc=getLoc(),zonaOk=$('#pZonaOk').value.toUpperCase();
   if(!loc){toast('Selecciona la localidad de destino');$('#pLoc').focus();return;}
-  if(!zona){toast('Indica la zona donde lo has encontrado');$('#pZona').focus();return;}
-  if(!zonaOk){toast('Indica la zona correcta donde debe ir');$('#pZonaOk').focus();return;}
+  if(!zona){toast('Selecciona la zona donde lo has encontrado');$('#pZona').focus();return;}
+  if(!zonaOk){toast('Selecciona la zona correcta donde debe ir');$('#pZonaOk').focus();return;}
   if(!P.etq&&!P.fotos.length){toast('Añade la foto de la etiqueta o alguna foto del palet');return;}
   var rec={id:P.id||uid(),tipo:P.tipo,loc:loc,zonaOk:zonaOk,zona:zona,etq:P.etq,fotos:P.fotos.slice(),nota:nota,ts:P.ts||Date.now()};
   if(P.id)S.pal=S.pal.map(function(e){return e.id===P.id?rec:e;});else S.pal.push(rec);
-  var z=(cfg.zonas||[]).filter(function(n){return n!==zona&&n!==zonaOk;});z.unshift(zonaOk);z.unshift(zona);cfg.zonas=z.slice(0,12);jset('vol_cfg',cfg);
   guardar();renderPLista();toast('Guardado · '+P.tipo+' en '+zona,2200);
   if(sigue)abrirPForm(null);else ver('vPLista');
 }
@@ -1381,15 +1380,13 @@ $('#inPCam').onchange=addPFotos;$('#inPGal').onchange=addPFotos;
 $('#pFotos').onclick=function(e){var b=e.target.closest('button');if(!b)return;P.fotos.splice(+b.dataset.i,1);renderPForm();};
 $('#pLoc').onchange=function(){var o=this.value==='__otra';$('#pLocOtra').classList.toggle('hidden',!o);if(o)$('#pLocOtra').focus();};
 $('#pTipoP').onclick=function(){P.tipo='Palet';renderPForm();};$('#pTipoB').onclick=function(){P.tipo='Bulto';renderPForm();};
-$('#pZonasOk').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;$('#pZonaOk').value=b.dataset.z;};
-$('#pZonas').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;$('#pZona').value=b.dataset.z;};
 $('#pBorrar').onclick=function(){confirmar('Eliminar','¿Eliminar este registro de la lista?','Eliminar',true).then(function(ok){if(!ok)return;S.pal=S.pal.filter(function(e){return e.id!==P.id;});guardar();renderPLista();ver('vPLista');});};
 $('#pItems').onclick=function(e){var it=e.target.closest('.it');if(!it)return;var rec=S.pal.filter(function(x){return x.id===it.dataset.id;})[0];if(rec)abrirPForm(rec);};
 $('#bVaciarPLista').onclick=function(){confirmar('Vaciar lista','Se borrarán los '+S.pal.length+' registros de la lista actual. Podrás recuperarlos desde Ajustes.','Vaciar',true).then(function(ok){if(!ok)return;vaciarPalTras();toast('Lista vaciada');});};
 $('#bRecuperarPal').onclick=function(){confirmar('Recuperar palets y bultos','Se añadirán a la lista actual los '+S.palUltimo.lista.length+' registros de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.pal=S.palUltimo.lista.concat(S.pal);S.palUltimo=null;guardar();renderPLista();$('#vAjustes').classList.add('hidden');toast('Recuperados');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-44';
+var BUILD='2026-12-20-45';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
