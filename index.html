@@ -154,15 +154,17 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
             <rect x="20" y="74" width="24" height="20" rx="2" fill="#e3b678"/><rect x="29" y="74" width="5" height="20" fill="#c8954f"/>
           </g>
           <g class="camion">
-            <rect x="92" y="62" width="168" height="54" rx="5" fill="#ffe600"/>
-            <rect x="92" y="94" width="168" height="8" fill="#111"/>
-            <rect x="92" y="62" width="168" height="54" rx="5" fill="none" stroke="#c9b300" stroke-width="1"/>
-            <text x="176" y="86" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="24" fill="#000">TDN</text>
-            <path d="M264 76h28q8 0 12 8l8 14q2 4 2 8v10H264z" fill="#ffe600" stroke="#c9b300" stroke-width="1"/>
-            <path d="M272 82h18q4 0 6 4l5 9h-29z" fill="#16222f"/><path d="M274 84h6l-6 9z" fill="#fff" opacity=".25"/><rect x="264" y="104" width="46" height="4" fill="#111"/>
-            <rect x="300" y="108" width="10" height="4" rx="1" fill="#ffd54a"/>
-            <g fill="#111"><circle cx="118" cy="117" r="9"/><circle cx="144" cy="117" r="9"/><circle cx="282" cy="117" r="9"/></g>
-            <g fill="#cfd6de"><circle cx="118" cy="117" r="4"/><circle cx="144" cy="117" r="4"/><circle cx="282" cy="117" r="4"/></g>
+            <rect x="84" y="46" width="172" height="64" rx="4" fill="#f2b01e"/>
+            <rect x="84" y="46" width="172" height="64" rx="4" fill="none" stroke="#c98c0c" stroke-width="1"/>
+            <rect x="88" y="92" width="164" height="7" fill="#111"/>
+            <g transform="translate(236 78) skewX(-14)"><text text-anchor="end" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#111">TDN</text></g>
+            <rect x="84" y="110" width="236" height="5" fill="#4a4f55"/>
+            <path d="M258 60h24q8 0 12 7l11 17q3 4 3 9v17H258z" fill="#f2b01e" stroke="#c98c0c" stroke-width="1"/>
+            <path d="M264 64h19q4 0 6 3l9 15h-34z" fill="#1c2530"/><path d="M267 66h6l-6 12z" fill="#fff" opacity=".22"/>
+            <rect x="306" y="94" width="12" height="16" rx="2" fill="#2b2113"/>
+            <rect x="305" y="108" width="15" height="6" rx="2" fill="#111"/><rect x="313" y="99" width="5" height="4" rx="1" fill="#fff3b0"/>
+            <g fill="#111"><circle cx="286" cy="117" r="10"/><circle cx="140" cy="117" r="10"/><circle cx="166" cy="117" r="10"/></g>
+            <g fill="#cfd6de"><circle cx="286" cy="117" r="4.5"/><circle cx="140" cy="117" r="4.5"/><circle cx="166" cy="117" r="4.5"/></g>
           </g>
         </svg>
       </div>
@@ -1102,7 +1104,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-18';
+var BUILD='2026-12-20-19';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
