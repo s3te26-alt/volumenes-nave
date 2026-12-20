@@ -110,6 +110,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
   <section id="vLista">
     <div class="resumen" id="resumen"></div>
     <div id="items"></div>
+    <div id="vaciaWrap" class="hidden" style="padding:4px 16px 110px"><button class="btn dng sm" id="bVaciarLista" style="width:100%">Vaciar lista (empezar de cero)</button></div>
     <div class="vacio" id="vacio">
       <p><b>Lista vacía</b></p>
       <p>Pulsa <b>Añadir</b> para fotografiar la etiqueta de una expedición y medirla.</p>
@@ -210,7 +211,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
     <div class="card">
       <div class="nota" id="tplInfo" style="margin:0 0 10px"></div>
       <button class="btn sec sm" id="bBorrarTpl" style="width:100%">Olvidar etiquetas aprendidas</button>
-      <button class="btn sec sm" id="bRecuperar" style="width:100%;margin-top:8px">Recuperar último envío</button>
+      <button class="btn sec sm" id="bRecuperar" style="width:100%;margin-top:8px">Recuperar última lista (envío o día anterior)</button>
       <button class="btn dng sm" id="bVaciar" style="width:100%;margin-top:8px">Vaciar la lista actual</button>
     </div>
   </div>
@@ -249,7 +250,8 @@ var DB={db:null,mem:{},
 var S={lista:[],ultimo:null};
 var cfg=Object.assign({operario:'',destino:'',server:'',clave:'',modo:'correo'},jget('vol_cfg',{}));
 var tpls=jget('vol_tpl',[]);
-function guardar(){return DB.set('estado',S).catch(function(){toast('No se pudo guardar en el móvil');});}
+var hoyK=function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
+function guardar(){S.dia=hoyK();return DB.set('estado',S).catch(function(){toast('No se pudo guardar en el móvil');});}
 
 /* ---------- UI básica ---------- */
 var tt=null;
@@ -270,7 +272,7 @@ function renderLista(){
   L.forEach(function(e){tot+=e.vol;if(e.especial)esp++;if(e.pesar60)p60++;if(e.incompleta)inc++;});
   $('#sub').textContent=L.length?(L.length+' exp. · '+fm(tot)+' m³'+(inc?' · '+inc+' incompleta'+(inc>1?'s':''):'')):'Sin expediciones';
   $('#resumen').innerHTML=L.length?('<div><b>'+L.length+'</b><span>expediciones</span></div><div><b>'+fm(tot)+'</b><span>m³ total</span></div>'+(inc?'<div class="inc"><b>'+inc+'</b><span>incompletas</span></div>':'')+(esp?'<div class="am"><b>'+esp+'</b><span>especiales</span></div>':'')+(p60?'<div class="rj"><b>'+p60+'</b><span>pesaje consola RF</span></div>':'')):'';
-  $('#vacio').classList.toggle('hidden',L.length>0);
+  $('#vacio').classList.toggle('hidden',L.length>0);$('#vaciaWrap').classList.toggle('hidden',!L.length);
   $('#items').innerHTML=L.slice().reverse().map(function(e){
     return '<div class="it'+(e.incompleta?' inc':e.pesar60?' rj':e.especial?' am':'')+'" data-id="'+e.id+'"><div class="r1"><span class="num">'+esc(e.numero)+'</span><span class="vol">'+fm(e.vol)+' m³</span></div>'+
     '<div class="r2">'+esc(detalle(e))+'</div>'+
@@ -767,14 +769,24 @@ $('#bProbar').onclick=function(){
 };
 $('#bBorrarTpl').onclick=function(){confirmar('Olvidar etiquetas','Se borrará lo aprendido sobre dónde está el número en cada tipo de etiqueta.','Olvidar',true).then(function(ok){if(ok){tpls=[];jset('vol_tpl',tpls);$('#tplInfo').textContent='Aún no ha aprendido ninguna etiqueta.';}});};
 $('#bRecuperar').onclick=function(){confirmar('Recuperar último envío','Se añadirán a la lista actual las '+S.ultimo.lista.length+' expediciones del último envío.','Recuperar').then(function(ok){if(!ok)return;S.lista=S.ultimo.lista.concat(S.lista);S.ultimo=null;guardar();renderLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
-$('#bVaciar').onclick=function(){confirmar('Vaciar lista','Se borrarán las '+S.lista.length+' expediciones de la lista actual sin enviarlas.','Vaciar',true).then(function(ok){if(!ok)return;S.lista=[];guardar();renderLista();$('#vAjustes').classList.add('hidden');});};
+$('#bVaciarLista').onclick=function(){confirmar('Vaciar lista','Se borrarán las '+S.lista.length+' expediciones de hoy. Si no las has enviado, se pierden (podrás recuperarlas desde Ajustes hasta que vacíes otra lista).','Vaciar',true).then(function(ok){if(!ok)return;S.ultimo={ts:Date.now(),lista:S.lista};S.lista=[];guardar();renderLista();toast('Lista vacía');});};
+$('#bVaciar').onclick=function(){confirmar('Vaciar lista','Se borrarán las '+S.lista.length+' expediciones de la lista actual sin enviarlas.','Vaciar',true).then(function(ok){if(!ok)return;S.ultimo={ts:Date.now(),lista:S.lista};S.lista=[];guardar();renderLista();$('#vAjustes').classList.add('hidden');});};
 
 /* ---------- uso sin conexión ---------- */
 try{if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(){window.__swListo=true;});}}catch(e){}
 
+/* ---------- nuevo día: pantalla limpia ---------- */
+function nuevoDia(){
+  if(S.dia&&S.dia!==hoyK()&&S.lista.length){
+    S.ultimo={ts:Date.now(),lista:S.lista};S.lista=[];guardar();renderLista();
+    toast('Nuevo día: lista limpia. La de ayer se guardó en Ajustes › Recuperar',6000);
+  }else if(S.dia&&S.dia!==hoyK()){S.dia=hoyK();}
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$('#vLista').classList.contains('hidden'))nuevoDia();});
+
 /* ---------- arranque ---------- */
 DB.open().then(function(){return DB.get('estado');}).then(function(e){if(e&&Array.isArray(e.lista)){S=e;mig(S.lista);if(S.ultimo)mig(S.ultimo.lista);}}).catch(function(){toast('Aviso: sin almacenamiento local, los datos se perderán al cerrar',5000);}).then(function(){
-  iconos();renderLista();ver('vLista');
+  nuevoDia();iconos();renderLista();ver('vLista');
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 });
 })();
