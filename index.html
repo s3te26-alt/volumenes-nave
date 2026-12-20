@@ -464,13 +464,13 @@ function medidas(){
     var a=pn(b.a),l=pn(b.l),h=pn(b.h),ok=a>0&&l>0&&h>0,mx=Math.max(a,l,h);
     r.list.push({a:a,l:l,h:h,ok:ok,vol:ok?a*l*h/1e6:0});
     if(ok){r.ok++;r.vol+=a*l*h/1e6;}
-    if(mx>r.mx)r.mx=mx;if(mx>240)r.o240.push(i+1);if(mx>400)r.o400.push(i+1);if(mx>240&&mx<=400)r.oesp.push(i+1);
+    if(mx>r.mx)r.mx=mx;if(mx>240)r.o240.push(i+1);if(mx>400)r.o400.push(i+1);if(mx>240)r.oesp.push(i+1);
   });
   return r;
 }
 function calc(){
   var m=medidas(),falta=m.n-m.ok;
-  if(!F.espManual)$('#fEsp').checked=m.oesp.length>0;
+  if(!F.espManual)$('#fEsp').checked=m.oesp.length>0&&!m.o400.length;
   m.list.forEach(function(x,i){var el=$('#bv'+i);if(el)el.textContent=x.ok?fm(x.vol)+' m³':'sin medir';});
   $('#fVol').textContent=fm(m.vol)+' m³';
   var esp=$('#fEsp').checked;
@@ -479,7 +479,7 @@ function calc(){
   $('#espSin').classList.toggle('hidden',!(falta>0&&ex));
   $('#espSin').textContent=(esp?'MERCANCÍA ESPECIAL':'MEDIDA SUPERIOR A 4 M')+': no hace falta medir el resto de bultos. Basta con la medida del bulto largo (puedes poner solo el largo).';
   $('#incAv').textContent='EXPEDICIÓN INCOMPLETA: '+m.ok+' de '+m.n+' bultos medidos (falta'+(falta>1?'n ':' ')+falta+'). Se guardará resaltada para completarla.';
-  if(!F.espManual)$('#fEsp').checked=m.oesp.length>0;
+  if(!F.espManual)$('#fEsp').checked=m.oesp.length>0&&!m.o400.length;
   $('#espAuto').classList.toggle('hidden',!(m.oesp.length&&$('#fEsp').checked&&!F.espManual));
   $('#aviso60').classList.toggle('hidden',!m.o400.length);
   if(m.o400.length)$('#aviso60').textContent='Medida superior a 4 m '+(m.n>1?'en el bulto '+m.o400.join(', ')+'. ':'. ')+'DEBES REALIZAR LECTURA DE PESAJE CON LA CONSOLA RF (se guarda como producto/servicio 60 y se cobran 60 € en hoja de ruta).';
@@ -1117,7 +1117,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-30';
+var BUILD='2026-12-20-31';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
