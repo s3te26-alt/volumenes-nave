@@ -696,7 +696,7 @@ function enviarCorreo(){
       if(!ok)return;
       return abrirCorreo(p).then(function(hecho){
         if(!hecho)return;
-        return confirmar('¿Lo has enviado?','Cuando el correo esté enviado, vacío la lista. Si aún no lo has enviado, déjala como está.','Vaciar lista').then(function(ok2){if(ok2){vaciarTras();toast('Lista vaciada. Recuperable en Ajustes.');}});
+        return dlg('Informe enviado a la oficina','<p>Si has enviado el correo a la oficina, ya puedes vaciar la lista ahora.</p><p style="color:#5b6877">Si prefieres no hacerlo, no pasa nada: la lista se vaciará sola mañana, la primera vez que abras la app.</p>',[{t:'Dejarla por ahora',v:false,cls:'ghost'},{t:'Vaciar lista ahora',v:true,cls:'pri'}]).then(function(ok2){if(ok2){vaciarTras();toast('Lista vaciada. Recuperable en Ajustes.');}});
       });
     });
   }).catch(function(err){carga(false);toast('No se pudo preparar el informe: '+(err&&err.message||'error'),5000);});
@@ -787,7 +787,7 @@ $('#bVaciarLista').onclick=function(){confirmar('Vaciar lista','Se borrarán las
 try{if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(){window.__swListo=true;});}}catch(e){}
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-12';
+var BUILD='2026-12-20-13';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
