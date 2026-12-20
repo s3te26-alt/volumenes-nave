@@ -292,7 +292,8 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
     </div>
     <div class="card">
       <label class="l" for="pLoc" style="margin-top:0">Localidad de destino</label>
-      <input type="text" id="pLoc" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="Ej.: MADRID, SEVILLA, TOLEDO">
+      <select id="pLoc"></select>
+      <input type="text" id="pLocOtra" class="hidden" style="margin-top:8px" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="Escribe la localidad (fuera de Toledo)">
     </div>
     <div class="card">
       <h3>2 · Zona donde lo has encontrado (tramo erróneo)</h3>
@@ -1256,7 +1257,11 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- PALETS MAL COLOCADOS ---------- */
-var P=null;function tipoTxt(t){return t==='Bulto'?'bulto':'palet';}
+var P=null;var LOCS=["Ajofrín", "Alameda de la Sagra", "Albarreal de Tajo", "Alcabón", "Alcañizo", "Alcaudete de la Jara", "Alcolea de Tajo", "Aldea en Cabo", "Aldeanueva de Barbarroya", "Aldeanueva de San Bartolomé", "Almendral de la Cañada", "Almonacid de Toledo", "Almorox", "Añover de Tajo", "Arcicóllar", "Argés", "Azután", "Barcience", "Bargas", "Belvís de la Jara", "Borox", "Buenaventura", "Burguillos de Toledo", "Burujón", "Cabañas de la Sagra", "Cabañas de Yepes", "Cabezamesada", "Calera y Chozas", "Caleruela", "Calzada de Oropesa", "Camarena", "Camarenilla", "Campillo de la Jara (El)", "Camuñas", "Cardiel de los Montes", "Carmena", "Carpio de Tajo (El)", "Carranque", "Carriches", "Casar de Escalona (El)", "Casarrubios del Monte", "Casasbuenas", "Castillo de Bayuela", "Cazalegas", "Cebolla", "Cedillo del Condado", "Cerralbos (Los)", "Cervera de los Montes", "Chozas de Canales", "Chueca", "Ciruelos", "Cobeja", "Cobisa", "Consuegra", "Corral de Almaguer", "Cuerva", "Domingo Pérez", "Dosbarrios", "Erustes", "Escalona", "Escalonilla", "Espinoso del Rey", "Esquivias", "Estrella (La)", "Fuensalida", "Gálvez", "Garciotum", "Gerindote", "Guadamur", "Guardia (La)", "Herencias (Las)", "Herreruela de Oropesa", "Hinojosa de San Vicente", "Hontanar", "Hormigos", "Huecas", "Huerta de Valdecarábanos", "Iglesuela del Tiétar (La)", "Illán de Vacas", "Illescas", "Lagartera", "Layos", "Lillo", "Lominchar", "Lucillos", "Madridejos", "Magán", "Malpica de Tajo", "Manzaneque", "Maqueda", "Marjaliza", "Marrupe", "Mascaraque", "Mata (La)", "Mazarambroz", "Mejorada", "Menasalbas", "Méntrida", "Mesegar de Tajo", "Miguel Esteban", "Mocejón", "Mohedas de la Jara", "Montearagón", "Montesclaros", "Mora", "Nambroca", "Nava de Ricomalillo (La)", "Navahermosa", "Navalcán", "Navalmoralejo", "Navalmorales (Los)", "Navalucillos (Los)", "Navamorcuende", "Noblejas", "Noez", "Nombela", "Novés", "Numancia de la Sagra", "Nuño Gómez", "Ocaña", "Olías del Rey", "Ontígola", "Orgaz", "Oropesa", "Otero", "Palomeque", "Pantoja", "Paredes de Escalona", "Parrillas", "Pelahustán", "Pepino", "Polán", "Portillo de Toledo", "Puebla de Almoradiel (La)", "Puebla de Montalbán (La)", "Pueblanueva (La)", "Puente del Arzobispo (El)", "Puerto de San Vicente", "Pulgar", "Quero", "Quintanar de la Orden", "Quismondo", "Real de San Vicente (El)", "Recas", "Retamoso de la Jara", "Rielves", "Robledo del Mazo", "Romeral (El)", "San Bartolomé de las Abiertas", "San Martín de Montalbán", "San Martín de Pusa", "San Pablo de los Montes", "San Román de los Montes", "Santa Ana de Pusa", "Santa Cruz de la Zarza", "Santa Cruz del Retamar", "Santa Olalla", "Santo Domingo-Caudilla", "Sartajada", "Segurilla", "Seseña", "Sevilleja de la Jara", "Sonseca", "Sotillo de las Palomas", "Talavera de la Reina", "Tembleque", "Toboso (El)", "Toledo", "Torralba de Oropesa", "Torre de Esteban Hambrán (La)", "Torrecilla de la Jara", "Torrico", "Torrijos", "Totanés", "Turleque", "Ugena", "Urda", "Valdeverdeja", "Valmojado", "Velada", "Ventas con Peña Aguilera (Las)", "Ventas de Retamosa (Las)", "Ventas de San Julián (Las)", "Villa de Don Fadrique (La)", "Villacañas", "Villafranca de los Caballeros", "Villaluenga de la Sagra", "Villamiel de Toledo", "Villaminaya", "Villamuelas", "Villanueva de Alcardete", "Villanueva de Bogas", "Villarejo de Montalbán", "Villarrubia de Santiago", "Villaseca de la Sagra", "Villasequilla", "Villatobas", "Viso de San Juan (El)", "Yébenes (Los)", "Yeles", "Yepes", "Yuncler", "Yunclillos", "Yuncos"];
+function llenarLoc(){var h='<option value="">— Selecciona la localidad —</option>'+LOCS.map(function(n){return '<option>'+esc(n)+'</option>';}).join('')+'<option value="__otra">Otra localidad (fuera de Toledo)…</option>';$('#pLoc').innerHTML=h;}
+function setLoc(v){llenarLoc();var o=$('#pLoc'),ot=$('#pLocOtra');if(v&&LOCS.indexOf(v)<0&&LOCS.map(function(x){return x.toUpperCase();}).indexOf(v)<0){o.value='__otra';ot.value=v;}else{var i=LOCS.map(function(x){return x.toUpperCase();}).indexOf(v);o.value=i>=0?LOCS[i]:'';ot.value='';}ot.classList.toggle('hidden',o.value!=='__otra');}
+function getLoc(){var o=$('#pLoc').value;return o==='__otra'?$('#pLocOtra').value.trim().replace(/\s+/g,' ').toUpperCase():o.toUpperCase();}
+function tipoTxt(t){return t==='Bulto'?'bulto':'palet';}
 function horaES(ts){var d=new Date(ts||Date.now());return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
 function fechaDe(ts){var d=new Date(ts||Date.now());return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
 function renderPLista(){
@@ -1286,14 +1291,14 @@ function renderPForm(){
 function renderZonas(){var z=cfg.zonas||[],h=z.map(function(n){return '<button type="button" class="chip" data-z="'+esc(n)+'">'+esc(n)+'</button>';}).join('');$('#pZonas').innerHTML=h;$('#pZonasOk').innerHTML=h;}
 function abrirPForm(rec){
   P={id:rec?rec.id:null,ts:rec?rec.ts:null,tipo:rec?(rec.tipo||'Palet'):'Palet',etq:rec?rec.etq:null,fotos:rec?rec.fotos.slice():[]};
-  $('#pZona').value=rec?rec.zona:'';$('#pZonaOk').value=rec?(rec.zonaOk||''):'';$('#pLoc').value=rec?(rec.loc||''):'';$('#pNota').value=rec?(rec.nota||''):'';
+  $('#pZona').value=rec?rec.zona:'';$('#pZonaOk').value=rec?(rec.zonaOk||''):'';setLoc(rec?(rec.loc||''):'');$('#pNota').value=rec?(rec.nota||''):'';
   $('#pBorrar').classList.toggle('hidden',!rec);$('#pSigue').classList.toggle('hidden',!!rec);
   renderZonas();renderPForm();ver('vPForm');
 }
 function guardarPal(sigue){
   var zona=$('#pZona').value.trim().replace(/\s+/g,' ').toUpperCase(),nota=$('#pNota').value.trim();
-  var loc=$('#pLoc').value.trim().replace(/\s+/g,' ').toUpperCase(),zonaOk=$('#pZonaOk').value.trim().replace(/\s+/g,' ').toUpperCase();
-  if(!loc){toast('Indica la localidad de destino');$('#pLoc').focus();return;}
+  var loc=getLoc(),zonaOk=$('#pZonaOk').value.trim().replace(/\s+/g,' ').toUpperCase();
+  if(!loc){toast('Selecciona la localidad de destino');$('#pLoc').focus();return;}
   if(!zona){toast('Indica la zona donde lo has encontrado');$('#pZona').focus();return;}
   if(!zonaOk){toast('Indica la zona correcta donde debe ir');$('#pZonaOk').focus();return;}
   if(!P.etq&&!P.fotos.length){toast('Añade la foto de la etiqueta o alguna foto del palet');return;}
@@ -1374,6 +1379,7 @@ $('#pBtnCam').onclick=function(){if(P.fotos.length>=12){toast('Máximo 12 fotos 
 $('#pBtnGal').onclick=function(){if(P.fotos.length>=12){toast('Máximo 12 fotos por palet');return;}$('#inPGal').click();};
 $('#inPCam').onchange=addPFotos;$('#inPGal').onchange=addPFotos;
 $('#pFotos').onclick=function(e){var b=e.target.closest('button');if(!b)return;P.fotos.splice(+b.dataset.i,1);renderPForm();};
+$('#pLoc').onchange=function(){var o=this.value==='__otra';$('#pLocOtra').classList.toggle('hidden',!o);if(o)$('#pLocOtra').focus();};
 $('#pTipoP').onclick=function(){P.tipo='Palet';renderPForm();};$('#pTipoB').onclick=function(){P.tipo='Bulto';renderPForm();};
 $('#pZonasOk').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;$('#pZonaOk').value=b.dataset.z;};
 $('#pZonas').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;$('#pZona').value=b.dataset.z;};
@@ -1383,7 +1389,7 @@ $('#bVaciarPLista').onclick=function(){confirmar('Vaciar lista','Se borrarán lo
 $('#bRecuperarPal').onclick=function(){confirmar('Recuperar palets y bultos','Se añadirán a la lista actual los '+S.palUltimo.lista.length+' registros de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.pal=S.palUltimo.lista.concat(S.pal);S.palUltimo=null;guardar();renderPLista();$('#vAjustes').classList.add('hidden');toast('Recuperados');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-43';
+var BUILD='2026-12-20-44';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
