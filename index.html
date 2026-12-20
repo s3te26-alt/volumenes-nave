@@ -49,6 +49,7 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-sy
 .mini{display:flex;gap:6px;margin-top:8px;align-items:center}.mini img{width:56px;height:56px;object-fit:cover;border-radius:8px}.mini span{color:var(--mut);font-weight:700}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 header.top{position:fixed;top:0;left:0;right:0;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0 16px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:space-between;z-index:20}
+body[data-mod=m] header.top{background:linear-gradient(135deg,#0f3d6e 0%,#1e6bb8 100%)}body[data-mod=r] header.top{background:linear-gradient(135deg,#b3261e 0%,#ff7a18 100%)}body[data-mod=p] header.top{background:linear-gradient(135deg,#4527a0 0%,#8e44ec 100%)}
 header.top .ttl{font-weight:700;font-size:18px;display:flex;flex-direction:column;line-height:1.15}
 header.top small{font-weight:400;font-size:12.5px;opacity:.85}
 #bAjustes svg{width:32px;height:32px;animation:giro 7s linear infinite;transform-origin:50% 50%}#bAjustes:active svg{animation-duration:.9s}@keyframes giro{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#bAjustes svg{animation:none}}
@@ -443,6 +444,9 @@ var VIEW='vHome',VISTAS=['vHome','vLista','vForm','vRLista','vRForm','vPLista','
 var TITULOS={vHome:'Aplicación de almacén',vLista:'Mediciones y volúmenes',vForm:'Mediciones y volúmenes',vRLista:'Roturas y averías',vRForm:'Roturas y averías',vPLista:'Palets y bultos mal colocados',vPForm:'Palets y bultos mal colocados'};
 function ver(v){if(v!=='vForm'&&v!=='vRForm'&&v!=='vPForm'&&typeof cerrarMic==='function')cerrarMic();
   VIEW=v;
+  var MOD={vLista:'m',vForm:'m',vRLista:'r',vRForm:'r',vPLista:'p',vPForm:'p'}[v]||'',TC={m:'#0f3d6e',r:'#b3261e',p:'#4527a0'}[MOD]||'#0f3d6e';
+  if(MOD)document.body.setAttribute('data-mod',MOD);else document.body.removeAttribute('data-mod');
+  var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',TC);
   VISTAS.forEach(function(id){$('#'+id).classList.toggle('hidden',id!==v);});
   ['barLista','barForm','barRLista','barRForm','barPLista','barPForm'].forEach(function(b){$('#'+b).classList.toggle('hidden',BARRAS[v]!==b);});
   $('#bAtras').classList.toggle('hidden',v==='vHome');$('#tit').textContent=TITULOS[v];$('#sub').textContent='';
@@ -1421,7 +1425,7 @@ $('#bVaciarPLista').onclick=function(){confirmar('Vaciar lista','Se borrarán lo
 $('#bRecuperarPal').onclick=function(){confirmar('Recuperar palets y bultos','Se añadirán a la lista actual los '+S.palUltimo.lista.length+' registros de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.pal=S.palUltimo.lista.concat(S.pal);S.palUltimo=null;guardar();renderPLista();$('#vAjustes').classList.add('hidden');toast('Recuperados');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-59';
+var BUILD='2026-12-21-60';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
