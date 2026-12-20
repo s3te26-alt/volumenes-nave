@@ -77,6 +77,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
 .stepper{display:flex;gap:10px;align-items:center}.stepper .btn{flex:0 0 64px;font-size:30px;padding:0}.stepper input{flex:1;text-align:center;font-size:32px;font-weight:700;padding:8px}
 .bl{border:1.5px solid var(--bd);border-radius:12px;padding:10px;margin-top:10px}.bl .bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.bl .bh .dr{display:flex;align-items:center;gap:10px}
 .mic{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#e6eefb;color:var(--pri);font-weight:700;font-size:14px;padding:8px 14px 8px 10px}.mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mic .is{display:none}.mic.on .is{display:block}.mic.on .im{display:none}
 .mic.on{background:#d92d20;color:#fff;animation:micp 1s ease-in-out infinite}@keyframes micp{50%{box-shadow:0 0 0 7px rgba(217,45,32,.25)}}.bl .bv{font-weight:700;color:var(--pri)}
 .it.inc{background:#fff6cf;border:2px solid #e53935;border-left:8px solid #e53935}.tg.inc{background:#e53935;color:#fff}.resumen .inc b{color:#e53935}
 .nota{font-size:13px;color:var(--mut);margin-top:6px}
@@ -456,7 +457,7 @@ function setN(n){
 function renderBultos(){
   $('#fN').value=F.bm.length;
   $('#bultos').innerHTML=F.bm.map(function(b,i){
-    return '<div class="bl"><div class="bh"><b>Bulto '+(i+1)+' de '+F.bm.length+'</b><span class="dr"><span class="bv" id="bv'+i+'"></span><button type="button" class="mic" data-b="'+i+'" aria-label="Dictar medidas por voz"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/></svg>Dictar</button></span></div><div class="grid3">'+
+    return '<div class="bl"><div class="bh"><b>Bulto '+(i+1)+' de '+F.bm.length+'</b><span class="dr"><span class="bv" id="bv'+i+'"></span><button type="button" class="mic" data-b="'+i+'" aria-label="Dictar medidas por voz"><svg class="im" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/></svg><svg class="is" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="mt">Dictar</span></button></span></div><div class="grid3">'+
     [['a','Ancho'],['l','Largo'],['h','Alto']].map(function(k){return '<div><label class="l" style="margin-top:0;text-align:center">'+k[1]+'</label><input type="text" inputmode="decimal" autocomplete="off" placeholder="cm" data-b="'+i+'" data-k="'+k[0]+'" value="'+esc(b[k[0]])+'"></div>';}).join('')+'</div>'+
     (i>0?'<button class="btn ghost sm cp" data-b="'+i+'" style="margin-top:6px;width:100%">Copiar medidas del bulto anterior</button>':'')+'</div>';
   }).join('');
@@ -1083,7 +1084,7 @@ function entenderMedidas(txt){
   return h?out:null;}
 var REC=null,RECB=-1,RECT=null,RECX=null;
 function apagarMic(){clearTimeout(RECT);clearTimeout(RECX);var r=REC;REC=null;RECB=-1;
-  Array.prototype.forEach.call(document.querySelectorAll('.mic.on'),function(b){b.classList.remove('on');});
+  Array.prototype.forEach.call(document.querySelectorAll('.mic'),function(b){b.classList.remove('on');var t=b.querySelector('.mt');if(t)t.textContent='Dictar';});
   if(r){r.__viva=false;try{r.onresult=null;r.onend=null;r.onerror=null;}catch(x){}try{r.abort();}catch(x){}try{r.stop();}catch(x){}}}
 function dictar(i,btn){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1103,7 +1104,7 @@ function dictar(i,btn){
     clearTimeout(RECT);if(med[0]!==null&&med[1]!==null&&med[2]!==null)RECT=setTimeout(function(){if(REC===r)apagarMic();},1400);};
   r.onerror=function(ev){if(!r.__viva||REC!==r)return;var e=ev&&ev.error;apagarMic();if(e==='aborted')return;toast(e==='not-allowed'||e==='service-not-allowed'?'No hay permiso para el micrófono. Actívalo en Ajustes del iPhone > Safari, o usa el micrófono del teclado.':e==='no-speech'?'No he oído nada. Vuelve a pulsar y habla.':e==='network'?'Hace falta conexión a internet para dictar.':'No se pudo dictar ('+(e||'error')+').',4500);};
   r.onend=function(){if(!r.__viva||REC!==r)return;apagarMic();if(!pon)toast(oido?'No te he entendido: «'+oido+'». Di por ejemplo: 80 por 120 por 200':'No he oído nada. Vuelve a pulsar y habla.',4500);};
-  try{r.start();btn.classList.add('on');toast('Escuchando… di ancho por largo por alto',2500);RECX=setTimeout(function(){if(REC===r)apagarMic();},20000);}catch(x){apagarMic();toast('No se pudo iniciar el micrófono.',3000);}
+  try{r.start();btn.classList.add('on');var mt=btn.querySelector('.mt');if(mt)mt.textContent='Parar';toast('Escuchando… di ancho por largo por alto',2500);RECX=setTimeout(function(){if(REC===r)apagarMic();},20000);}catch(x){apagarMic();toast('No se pudo iniciar el micrófono.',3000);}
 }
 $('#bultos').addEventListener('click',function(e){var m=e.target.closest('.mic');if(!m)return;e.preventDefault();dictar(+m.dataset.b,m);});
 $('#bultos').addEventListener('click',function(e){var b=e.target.closest('.cp');if(!b)return;var i=+b.dataset.b;F.bm[i]=nuevoBulto(F.bm[i-1]);renderBultos();calc();});
@@ -1169,7 +1170,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-35';
+var BUILD='2026-12-20-36';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
