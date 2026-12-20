@@ -77,6 +77,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
 .stepper{display:flex;gap:10px;align-items:center}.stepper .btn{flex:0 0 64px;font-size:30px;padding:0}.stepper input{flex:1;text-align:center;font-size:32px;font-weight:700;padding:8px}
 .bl{border:1.5px solid var(--bd);border-radius:12px;padding:10px;margin-top:10px}.bl .bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.bl .bh .dr{display:flex;align-items:center;gap:10px}
 .mic{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#e6eefb;color:var(--pri);font-weight:700;font-size:14px;padding:8px 14px 8px 10px}.mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nhd{display:flex;justify-content:space-between;align-items:center;margin:6px 0}.micn{padding:6px 12px 6px 8px}
 .mic .is{display:none}.mic.on .is{display:block}.mic.on .im{display:none}
 .mic.on{background:#d92d20;color:#fff;animation:micp 1s ease-in-out infinite}@keyframes micp{50%{box-shadow:0 0 0 7px rgba(217,45,32,.25)}}.bl .bv{font-weight:700;color:var(--pri)}
 .it.inc{background:#fff6cf;border:2px solid #e53935;border-left:8px solid #e53935}.tg.inc{background:#e53935;color:#fff}.resumen .inc b{color:#e53935}
@@ -225,7 +226,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <h3>4 · Fotos de la mercancía (opcional)</h3>
       <div class="fotos" id="fotos"></div>
       <button class="btn sec" id="bFoto" style="width:100%"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Añadir foto</button>
-      <label class="l">Observaciones (opcional)</label>
+      <div class="nhd"><label class="l" style="margin:0">Observaciones (opcional)</label><button type="button" class="mic micn" data-t="fNota" aria-label="Dictar observaciones por voz"><svg class="im" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/></svg><svg class="is" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="mt">Dictar</span></button></div>
       <textarea id="fNota" rows="2" style="font-size:16px" placeholder="Ej.: palet dañado, sin etiqueta…"></textarea>
     </div>
     <button class="btn dng hidden" id="bBorrar" style="width:100%">Eliminar esta expedición</button>
@@ -263,7 +264,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <h3>2 · Fotos de la rotura o avería</h3>
       <div class="fotos" id="rFotos"></div>
       <div style="display:flex;gap:8px"><button class="btn pri" id="rBtnCam" style="flex:1"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Hacer foto</button><button class="btn sec" id="rBtnGal" style="flex:1">De la galería</button></div>
-      <label class="l">Observaciones</label>
+      <div class="nhd"><label class="l" style="margin:0">Observaciones</label><button type="button" class="mic micn" data-t="rNota" aria-label="Dictar observaciones por voz"><svg class="im" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/></svg><svg class="is" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="mt">Dictar</span></button></div>
       <textarea id="rNota" rows="3" style="font-size:16px" placeholder="Ej.: caja aplastada, producto roto, palet mojado…"></textarea>
     </div>
     <button class="btn dng hidden" id="rBorrar" style="width:100%">Eliminar esta avería</button>
@@ -382,7 +383,7 @@ function confirmar(t,msg,ok,danger){return dlg(t,'<p>'+esc(msg)+'</p>',[{t:'Canc
 function carga(on,txt){$('#carga').classList.toggle('hidden',!on);if(txt)$('#cargaTxt').textContent=txt;}
 var VIEW='vHome',VISTAS=['vHome','vLista','vForm','vRLista','vRForm'],BARRAS={vLista:'barLista',vForm:'barForm',vRLista:'barRLista',vRForm:'barRForm'};
 var TITULOS={vHome:'Aplicación de almacén',vLista:'Mediciones y volúmenes',vForm:'Mediciones y volúmenes',vRLista:'Roturas y averías',vRForm:'Roturas y averías'};
-function ver(v){if(v!=='vForm'&&typeof cerrarMic==='function')cerrarMic();
+function ver(v){if(v!=='vForm'&&v!=='vRForm'&&typeof cerrarMic==='function')cerrarMic();
   VIEW=v;
   VISTAS.forEach(function(id){$('#'+id).classList.toggle('hidden',id!==v);});
   ['barLista','barForm','barRLista','barRForm'].forEach(function(b){$('#'+b).classList.toggle('hidden',BARRAS[v]!==b);});
@@ -1097,6 +1098,7 @@ function nuevaSesion(){
   r.onresult=function(ev){if(!M.viva)return;M.ev=true;var t='';for(var k=0;k<ev.results.length;k++)t+=' '+ev.results[k][0].transcript;t=t.replace(/^\s+/,'');M.full=t;
     var T=TG;if(!T)return;
     var rest=(T.base&&t.indexOf(T.base)===0)?t.slice(T.base.length):(T.base&&t.length<T.base.length?(T.base='',t):t);rest=rest.replace(/^\s+/,'');T.oido=rest;
+    if(T.nota){if(!rest)return;T.pon=true;var tx2=textoDictado(rest),pre=T.pre,sep=!pre?'':(/[\n]$/.test(pre)?'':' ');if(!pre||/[.!?]$|\n$/.test(pre))tx2=tx2.charAt(0).toUpperCase()+tx2.slice(1);T.nota.value=pre+sep+tx2;clearTimeout(RECT);RECT=setTimeout(function(){if(TG===T)finTarget();},6000);return;}
     var med=rest?entenderMedidas(rest):null;
     if(!med){if(rest)toast('Oigo: «'+rest+'»',6000);return;}
     T.pon=true;var tx=[];med.forEach(function(v,q){if(v===null)return;var sv=String(v).replace('.',','),kk=['a','l','h'][q];F.bm[T.i][kk]=sv;tx.push(['Ancho','Largo','Alto'][q]+' '+sv);
@@ -1108,19 +1110,30 @@ function nuevaSesion(){
   r.onend=function(){if(!M.viva)return;var T=TG;M.viva=false;if(MS===M)MS=null;clearTimeout(MIDLE);finTarget();
     if(T&&!T.pon)toast('El micrófono se ha cerrado. Pulsa Dictar otra vez.',3500);};
   return M;}
+function abrirSesion(){
+  if(MS)return true;var M=nuevaSesion();MS=M;
+  try{M.rec.start();}catch(x){MS=null;toast('No se pudo iniciar el micrófono ('+((x&&x.name)||'error')+'). Pulsa otra vez.',4000);return false;}
+  setTimeout(function(){if(MS===M&&!M.ev&&TG)toast('El micrófono no responde. Cierra la app del todo y ábrela de nuevo.',5000);},5000);return true;}
+function textoDictado(t){return t.replace(/\s*\bpunto y aparte\b\s*/gi,'.\n').replace(/\s*\bpunto\b/gi,'.').replace(/\s*\bcoma\b/gi,',').replace(/\s*\bnueva línea\b\s*/gi,'\n').replace(/\s+([.,])/g,'$1').replace(/(\.[ \n]+)([a-záéíóúñ])/g,function(m,a,b){return a+b.toUpperCase();});}
+function dictarNota(el,btn){
+  if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){toast('Este navegador no permite dictado dentro de la app. Usa el micrófono del teclado del iPhone.',4500);return;}
+  if(TG&&TG.nota===el){finTarget();toast('Dictado parado.',2000);return;}
+  finTarget();clearTimeout(MIDLE);
+  if(!abrirSesion())return;
+  TG={nota:el,pre:el.value.replace(/\s+$/,''),base:MS.full,pon:false,oido:''};uiMic(true,btn);toast('Escuchando… habla y pulsa Parar al terminar',3000);
+  MIDLE=setTimeout(cerrarMic,90000);}
 function dictar(i,btn){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){toast('Este navegador no permite dictado dentro de la app. Usa el micrófono del teclado del iPhone.',4500);return;}
   if(TG&&TG.i===i){finTarget();toast('Dictado parado. Pulsa Dictar para repetir.',2500);return;}
   finTarget();clearTimeout(MIDLE);
   ['a','l','h'].forEach(function(k){F.bm[i][k]='';var inp=document.querySelector('#bultos input[data-b="'+i+'"][data-k="'+k+'"]');if(inp)inp.value='';});calc();
-  if(!MS){var M=nuevaSesion();MS=M;
-    try{M.rec.start();}catch(x){MS=null;toast('No se pudo iniciar el micrófono ('+((x&&x.name)||'error')+'). Pulsa otra vez.',4000);return;}
-    setTimeout(function(){if(MS===M&&!M.ev&&TG)toast('El micrófono no responde. Cierra la app del todo y ábrela de nuevo.',5000);},5000);}
+  if(!abrirSesion())return;
   TG={i:i,base:MS.full,pon:false,oido:''};uiMic(true,btn);toast('Escuchando… di ancho por largo por alto',2500);
   MIDLE=setTimeout(cerrarMic,90000);
 }
-$('#bultos').addEventListener('click',function(e){var m=e.target.closest('.mic');if(!m)return;e.preventDefault();dictar(+m.dataset.b,m);});
+document.addEventListener('click',function(e){var m=e.target.closest('.micn');if(!m)return;e.preventDefault();dictarNota($('#'+m.dataset.t),m);});
+$('#bultos').addEventListener('click',function(e){var m=e.target.closest('.mic');if(!m||m.classList.contains('micn'))return;e.preventDefault();dictar(+m.dataset.b,m);});
 $('#bultos').addEventListener('click',function(e){var b=e.target.closest('.cp');if(!b)return;var i=+b.dataset.b;F.bm[i]=nuevoBulto(F.bm[i-1]);renderBultos();calc();});
 $('#bMas').onclick=function(){setN(F.bm.length+1);};
 $('#bMenos').onclick=function(){setN(F.bm.length-1);};
@@ -1184,7 +1197,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-40';
+var BUILD='2026-12-20-41';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
