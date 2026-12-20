@@ -1286,7 +1286,7 @@ function renderPForm(){
   $('#pEtqWrap').classList.toggle('hidden',!P.etq);if(P.etq)$('#pEtqThumb').src=P.etq;
   $('#pEtqTxt').textContent=P.etq?'Repetir foto de la etiqueta':'Fotografiar etiqueta';$('#pFotoEtiq').className='btn '+(P.etq?'sec':'pri')+' big';
 }
-var ZONAS=['Zona 10','Zona 20-22','Zona 21','Zona 23','Zona 30','Zona 40','Zona 70','Talavera'];
+var ZONAS=['Zona 10','Zona 20-22','Zona 21','Zona 23','Zona 30','Zona 40','Zona 70','Zona Talavera'];
 function renderZonas(){var h='<option value="">— Selecciona la zona —</option>'+ZONAS.map(function(n){return '<option>'+n+'</option>';}).join('');$('#pZona').innerHTML=h;$('#pZonaOk').innerHTML=h;}
 function setZona(sel,v){var i=ZONAS.map(function(x){return x.toUpperCase();}).indexOf(v||'');sel.value=i>=0?ZONAS[i]:'';}
 function abrirPForm(rec){
@@ -1386,7 +1386,7 @@ $('#bVaciarPLista').onclick=function(){confirmar('Vaciar lista','Se borrarán lo
 $('#bRecuperarPal').onclick=function(){confirmar('Recuperar palets y bultos','Se añadirán a la lista actual los '+S.palUltimo.lista.length+' registros de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.pal=S.palUltimo.lista.concat(S.pal);S.palUltimo=null;guardar();renderPLista();$('#vAjustes').classList.add('hidden');toast('Recuperados');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-45';
+var BUILD='2026-12-20-46';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
