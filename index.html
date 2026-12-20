@@ -124,7 +124,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <h3>1 · ¿Cuántos bultos tiene la expedición?</h3>
       <div class="stepper"><button class="btn sec" id="bMenos" aria-label="Menos">−</button><input type="text" id="fN" inputmode="numeric" autocomplete="off" value="1"><button class="btn sec" id="bMas" aria-label="Más">+</button></div>
       <div class="nota">Después hay que medir cada bulto. Si falta alguno, la expedición queda marcada como incompleta.</div>
-      <button class="btn pri big" id="bSig1" style="margin-top:12px">Siguiente: fotografiar etiqueta</button>
     </div>
 
     <div class="card" id="pEtiq">
@@ -296,7 +295,7 @@ function abrirForm(rec){
   F={id:rec?rec.id:null,ts:rec?rec.ts:null,fotos:rec?rec.fotos.slice():[],ocr:null,sel:null,espManual:rec?!!rec.espManual:false,etiqFoto:null,bm:bm};
   $('#fNum').value=rec?rec.numero:'';
   $('#fNota').value=rec?(rec.nota||''):'';$('#fEsp').checked=rec?!!rec.especial:false;
-  $('#pEtiq').classList.toggle('hidden',!!rec);$('#bSig1').classList.toggle('hidden',!!rec);
+  $('#pEtiq').classList.toggle('hidden',!!rec);
   setEstado(null);$('#etqRow').classList.add('hidden');$('#rowAdj').classList.add('hidden');$('#fAdjEtiq').checked=false;$('#chips').innerHTML='';
   $('#bBorrar').classList.toggle('hidden',!rec);$('#bSigue').classList.toggle('hidden',!!rec);
   renderBultos();renderFotos();calc();ver('vForm');
@@ -743,7 +742,6 @@ $('#bultos').addEventListener('click',function(e){var b=e.target.closest('.cp');
 $('#bMas').onclick=function(){setN(F.bm.length+1);};
 $('#bMenos').onclick=function(){setN(F.bm.length-1);};
 $('#fN').onchange=function(){setN(parseInt($('#fN').value,10));};
-$('#bSig1').onclick=function(){$('#inEtiq').click();};
 $('#fEsp').onchange=function(){F.espManual=true;calc();};
 $('#bFoto').onclick=function(){if(F.fotos.length>=8){toast('Máximo 8 fotos por expedición');return;}$('#inFoto').click();};
 $('#inFoto').onchange=function(e){
@@ -776,7 +774,7 @@ $('#bVaciarLista').onclick=function(){confirmar('Vaciar lista','Se borrarán las
 try{if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(){window.__swListo=true;});}}catch(e){}
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-4';
+var BUILD='2026-12-20-5';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
