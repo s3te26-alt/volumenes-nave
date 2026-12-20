@@ -24,8 +24,8 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-sy
 .hero svg.esc{display:block;width:100%;height:auto;margin-top:-6px}
 .hero .ch{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;letter-spacing:.4px;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:12px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
-@keyframes ruta{to{stroke-dashoffset:-48}}
-@keyframes nube{from{transform:translateX(-40px)}to{transform:translateX(360px)}}
+@keyframes ruta{to{stroke-dashoffset:48}}
+@keyframes nube{from{transform:translateX(360px)}to{transform:translateX(-80px)}}
 .hero .camion{animation:bob .7s ease-in-out infinite}
 .hero .rayas{animation:ruta .8s linear infinite}
 .hero .nube{animation:nube 38s linear infinite}
@@ -1108,7 +1108,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-22';
+var BUILD='2026-12-20-23';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
