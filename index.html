@@ -61,7 +61,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
 .th{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#ddd}
 .th img{width:100%;height:100%;object-fit:cover}
 .th button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:15px;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:1}
-.resumen{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.resumen:empty{display:none}.resumen{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .resumen div{flex:1;min-width:90px;background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .resumen b{display:block;font-size:22px;color:var(--pri)}.resumen span{font-size:12px;color:var(--mut)}
 .resumen .am b{color:var(--am)}.resumen .rj b{color:var(--rj)}
@@ -272,8 +272,8 @@ function nOk(e){return e.medidas.filter(bok).length;}
 function renderLista(){
   var L=S.lista,tot=0,esp=0,p60=0,inc=0;
   L.forEach(function(e){tot+=e.vol;if(e.especial)esp++;if(e.pesar60)p60++;if(e.incompleta)inc++;});
-  $('#sub').textContent=L.length?(L.length+' exp. · '+fm(tot)+' m³'+(inc?' · '+inc+' incompleta'+(inc>1?'s':''):'')):'Sin expediciones';
-  $('#resumen').innerHTML=L.length?('<div><b>'+L.length+'</b><span>expediciones</span></div><div><b>'+fm(tot)+'</b><span>m³ total</span></div>'+(inc?'<div class="inc"><b>'+inc+'</b><span>incompletas</span></div>':'')+(esp?'<div class="am"><b>'+esp+'</b><span>especiales</span></div>':'')+(p60?'<div class="rj"><b>'+p60+'</b><span>pesaje consola RF</span></div>':'')):'';
+  $('#sub').textContent=L.length?(inc?inc+' incompleta'+(inc>1?'s':''):'Lista de hoy'):'Sin expediciones';
+  $('#resumen').innerHTML=L.length?((inc?'<div class="inc"><b>'+inc+'</b><span>incompletas</span></div>':'')+(esp?'<div class="am"><b>'+esp+'</b><span>especiales</span></div>':'')+(p60?'<div class="rj"><b>'+p60+'</b><span>pesaje consola RF</span></div>':'')):'';
   $('#vacio').classList.toggle('hidden',L.length>0);$('#vaciaWrap').classList.toggle('hidden',!L.length);
   $('#items').innerHTML=L.slice().reverse().map(function(e){
     return '<div class="it'+(e.incompleta?' inc':e.pesar60?' rj':e.especial?' am':'')+'" data-id="'+e.id+'"><div class="r1"><span class="num">'+esc(e.numero)+'</span><span class="vol">'+fm(e.vol)+' m³</span></div>'+
@@ -776,7 +776,7 @@ $('#bVaciarLista').onclick=function(){confirmar('Vaciar lista','Se borrarán las
 try{if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(){window.__swListo=true;});}}catch(e){}
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-6';
+var BUILD='2026-12-20-7';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
