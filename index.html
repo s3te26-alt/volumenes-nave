@@ -172,7 +172,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       </div>
       <button class="hb m" id="hMed"><svg class="fondo" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="0.8" y="7.5" width="22.4" height="9" rx="1.6"/><path d="M4.5 7.5v3.6M8 7.5v2.3M11.5 7.5v3.6M15 7.5v2.3M18.5 7.5v3.6"/></g></svg><span class="bi"><svg viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="0.8" y="7.5" width="22.4" height="9" rx="1.6"/><path d="M4.5 7.5v3.6M8 7.5v2.3M11.5 7.5v3.6M15 7.5v2.3M18.5 7.5v3.6"/></g></svg></span><div><b>Mediciones y volúmenes</b><span class="d">Medir los bultos y calcular los m³</span><em id="hMedN"></em></div></button>
       <button class="hb r" id="hRot"><svg class="fondo" viewBox="0 0 24 24"><path d="M3 6.5H12L10.5 10.5 13 13.5 11 16.5 11.5 20.5H3z"/><path d="M14.5 7 13.2 10.7 15.8 13.7 13.8 16.8 14.3 21H21V7z"/><path d="M11 2.5l.6 1.8M15.5 2.8l-.8 1.7M19 3.5l-1 1.3"/></svg><span class="bi"><svg viewBox="0 0 24 24"><path d="M3 6.5H12L10.5 10.5 13 13.5 11 16.5 11.5 20.5H3z"/><path d="M14.5 7 13.2 10.7 15.8 13.7 13.8 16.8 14.3 21H21V7z"/><path d="M11 2.5l.6 1.8M15.5 2.8l-.8 1.7M19 3.5l-1 1.3"/></svg></span><div><b>Roturas y averías</b><span class="d">Fotografiar los daños de la mercancía</span><em id="hRotN"></em></div></button>
-      <button class="hb p" id="hPal"><svg class="fondo" viewBox="0 0 24 24"><path d="M2 19h20v2.5H2z"/><path d="M4 19v-2h4v2M10 19v-2h4v2M16 19v-2h4v2"/><rect x="5" y="9" width="14" height="8" rx="1"/><path d="M12 9v8M5 13h14"/><path d="M12 1.5l3.5 5h-7z"/></svg><span class="bi"><svg viewBox="0 0 24 24"><path d="M2 19h20v2.5H2z"/><path d="M4 19v-2h4v2M10 19v-2h4v2M16 19v-2h4v2"/><rect x="5" y="9" width="14" height="8" rx="1"/><path d="M12 9v8M5 13h14"/><path d="M12 1.5l3.5 5h-7z"/></svg></span><div><b>Palets mal colocados</b><span class="d">Fotografiar mercancía fuera de su zona</span><em id="hPalN"></em></div></button>
+      <button class="hb p" id="hPal"><svg class="fondo" viewBox="0 0 24 24"><path d="M2 19h20v2.5H2z"/><path d="M4 19v-2h4v2M10 19v-2h4v2M16 19v-2h4v2"/><rect x="5" y="9" width="14" height="8" rx="1"/><path d="M12 9v8M5 13h14"/><path d="M12 1.5l3.5 5h-7z"/></svg><span class="bi"><svg viewBox="0 0 24 24"><path d="M2 19h20v2.5H2z"/><path d="M4 19v-2h4v2M10 19v-2h4v2M16 19v-2h4v2"/><rect x="5" y="9" width="14" height="8" rx="1"/><path d="M12 9v8M5 13h14"/><path d="M12 1.5l3.5 5h-7z"/></svg></span><div><b>Palets y bultos mal colocados</b><span class="d">Fotografiar mercancía fuera de su zona</span><em id="hPalN"></em></div></button>
     </div>
   </section>
 
@@ -276,20 +276,31 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
     <div id="pVaciaWrap" class="hidden" style="padding:0 12px 10px"><button class="btn dng sm" id="bVaciarPLista" style="width:100%">Vaciar lista actual</button></div>
     <div id="pItems"></div>
     <div class="vacio" id="pVacia">
-      <p><b>Sin palets mal colocados</b></p>
-      <p>Pulsa <b>Añadir</b> para fotografiar la etiqueta del palet y dónde lo has encontrado.</p>
+      <p><b>Sin palets ni bultos mal colocados</b></p>
+      <p>Pulsa <b>Añadir</b> para fotografiar la etiqueta y dónde has encontrado la mercancía.</p>
     </div>
   </section>
   <section id="vPForm" class="hidden">
+    <div class="card">
+      <h3>¿Qué has encontrado?</h3>
+      <div style="display:flex;gap:8px"><button class="btn pri" id="pTipoP" style="flex:1">Palet</button><button class="btn sec" id="pTipoB" style="flex:1">Bulto</button></div>
+    </div>
     <div class="card">
       <h3>1 · Etiqueta (para ver el destino)</h3>
       <button class="btn pri big" id="pFotoEtiq"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="pEtqTxt">Fotografiar etiqueta</span></button>
       <div class="fotos hidden" id="pEtqWrap" style="grid-template-columns:1fr;margin:10px 0 0"><div class="th" style="aspect-ratio:16/9"><img id="pEtqThumb" alt="Etiqueta"><button id="pEtqQuitar" aria-label="Quitar">×</button></div></div>
     </div>
     <div class="card">
-      <h3>2 · Zona donde lo has encontrado</h3>
+      <label class="l" for="pLoc" style="margin-top:0">Localidad de destino</label>
+      <input type="text" id="pLoc" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="Ej.: MADRID, SEVILLA, TOLEDO">
+    </div>
+    <div class="card">
+      <h3>2 · Zona donde lo has encontrado (tramo erróneo)</h3>
       <input type="text" id="pZona" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="Ej.: MUELLE 3, PASILLO B, ZONA FRÍO">
       <div class="chips" id="pZonas" style="margin-top:8px"></div>
+      <label class="l">Zona correcta donde debe ir</label>
+      <input type="text" id="pZonaOk" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="Ej.: MUELLE 7, ZONA MADRID">
+      <div class="chips" id="pZonasOk" style="margin-top:8px"></div>
     </div>
     <div class="card">
       <h3>3 · Fotos de dónde está colocado</h3>
@@ -298,7 +309,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <div class="nhd"><label class="l" style="margin:0">Observaciones (opcional)</label><button type="button" class="mic micn" data-t="pNota" aria-label="Dictar observaciones por voz"><svg class="im" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/></svg><svg class="is" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="mt">Dictar</span></button></div>
       <textarea id="pNota" rows="3" style="font-size:16px" placeholder="Ej.: palet en medio del pasillo, bloquea la salida…"></textarea>
     </div>
-    <button class="btn dng hidden" id="pBorrar" style="width:100%">Eliminar este palet</button>
+    <button class="btn dng hidden" id="pBorrar" style="width:100%">Eliminar este registro</button>
   </section>
 </main>
 
@@ -352,7 +363,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <input type="text" id="cOper" autocomplete="off">
       <label class="l">Email de destino</label>
       <input type="email" id="cDest" autocomplete="off" autocapitalize="none" placeholder="oficina@tuempresa.es">
-      <label class="l">Email para «Palets mal colocados» (el tuyo)</label>
+      <label class="l">Email para «Palets y bultos mal colocados» (el tuyo)</label>
       <input type="email" id="cDestPal" autocomplete="off" autocapitalize="none" placeholder="tu.correo@tuempresa.es">
       <label class="l">Al abrir el correo, copiar al portapapeles</label>
       <select id="cCopiar"><option value="destino">El destinatario</option><option value="asunto">El asunto</option></select>
@@ -372,7 +383,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <div class="nota" id="tplInfo" style="margin:0 0 10px"></div>
       <div class="nota" id="verInfo" style="margin:0 0 10px"></div>
       <button class="btn sec sm" id="bBorrarTpl" style="width:100%">Olvidar etiquetas aprendidas</button>
-      <button class="btn sec sm hidden" id="bRecuperarPal" style="width:100%;margin-top:8px">Recuperar última lista de palets mal colocados</button>
+      <button class="btn sec sm hidden" id="bRecuperarPal" style="width:100%;margin-top:8px">Recuperar última lista de palets y bultos mal colocados</button>
       <button class="btn sec sm" id="bRecuperarRot" style="width:100%;margin-top:8px">Recuperar última lista de roturas y averías</button>
       <button class="btn sec sm" id="bRecuperar" style="width:100%;margin-top:8px">Recuperar última lista (envío o día anterior)</button>
     </div>
@@ -428,7 +439,7 @@ function dlg(titulo,cuerpo,botones){return new Promise(function(res){var m=$('#m
 function confirmar(t,msg,ok,danger){return dlg(t,'<p>'+esc(msg)+'</p>',[{t:'Cancelar',v:false,cls:'ghost'},{t:ok||'Aceptar',v:true,cls:danger?'dng':'pri'}]);}
 function carga(on,txt){$('#carga').classList.toggle('hidden',!on);if(txt)$('#cargaTxt').textContent=txt;}
 var VIEW='vHome',VISTAS=['vHome','vLista','vForm','vRLista','vRForm','vPLista','vPForm'],BARRAS={vLista:'barLista',vForm:'barForm',vRLista:'barRLista',vRForm:'barRForm',vPLista:'barPLista',vPForm:'barPForm'};
-var TITULOS={vHome:'Aplicación de almacén',vLista:'Mediciones y volúmenes',vForm:'Mediciones y volúmenes',vRLista:'Roturas y averías',vRForm:'Roturas y averías',vPLista:'Palets mal colocados',vPForm:'Palets mal colocados'};
+var TITULOS={vHome:'Aplicación de almacén',vLista:'Mediciones y volúmenes',vForm:'Mediciones y volúmenes',vRLista:'Roturas y averías',vRForm:'Roturas y averías',vPLista:'Palets y bultos mal colocados',vPForm:'Palets y bultos mal colocados'};
 function ver(v){if(v!=='vForm'&&v!=='vRForm'&&v!=='vPForm'&&typeof cerrarMic==='function')cerrarMic();
   VIEW=v;
   VISTAS.forEach(function(id){$('#'+id).classList.toggle('hidden',id!==v);});
@@ -442,7 +453,7 @@ function renderHome(){
   $('#hSaludo').textContent=(h<13?'Buenos días':h<20?'Buenas tardes':'Buenas noches')+(n?', '+n:'');
   $('#hMedN').textContent=a?(a+' expedición'+(a>1?'es':'')+' hoy'):'';
   $('#hRotN').textContent=b?(b+' avería'+(b>1?'s':'')+' hoy'):'';
-  var c=S.pal.length;$('#hPalN').textContent=c?(c+' palet'+(c>1?'s':'')+' hoy'):'';
+  var c=S.pal.length;$('#hPalN').textContent=c?(c+(c>1?' registros':' registro')+' hoy'):'';
 }
 
 /* ---------- lista ---------- */
@@ -1245,16 +1256,17 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- PALETS MAL COLOCADOS ---------- */
-var P=null;
+var P=null;function tipoTxt(t){return t==='Bulto'?'bulto':'palet';}
 function horaES(ts){var d=new Date(ts||Date.now());return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
 function fechaDe(ts){var d=new Date(ts||Date.now());return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
 function renderPLista(){
   var L=S.pal;
-  if(VIEW==='vPLista')$('#sub').textContent=L.length?(L.length+' palet'+(L.length>1?'s':'')+' hoy'):'Sin palets mal colocados';
+  if(VIEW==='vPLista')$('#sub').textContent=L.length?(L.length+(L.length>1?' registros':' registro')+' hoy'):'Sin palets ni bultos mal colocados';
   $('#pVacia').classList.toggle('hidden',L.length>0);$('#pVaciaWrap').classList.toggle('hidden',!L.length);
   $('#pItems').innerHTML=L.slice().reverse().map(function(e){
     var im=(e.etq?[e.etq]:[]).concat(e.fotos);
-    return '<div class="it" style="border-left-color:#7c3aed" data-id="'+e.id+'"><div class="r1"><span class="num">'+esc(e.zona)+'</span><span class="vol">'+horaES(e.ts)+'</span></div>'+
+    return '<div class="it" style="border-left-color:#7c3aed" data-id="'+e.id+'"><div class="r1"><span class="num">'+esc(e.tipo||'Palet')+' · '+esc(e.zona)+'</span><span class="vol">'+horaES(e.ts)+'</span></div>'+
+      '<div class="r2">'+(e.loc?'Destino: <b>'+esc(e.loc)+'</b> · ':'')+'debe ir en: <b>'+esc(e.zonaOk||'—')+'</b></div>'+
       '<div class="r3"><span class="tg">'+(e.etq?'etiqueta + ':'sin etiqueta · ')+e.fotos.length+' foto'+(e.fotos.length===1?'':'s')+'</span></div>'+
       (e.nota?'<div class="r2">'+esc(e.nota.length>120?e.nota.slice(0,120)+'…':e.nota)+'</div>':'')+
       (im.length?'<div class="mini">'+im.slice(0,4).map(function(f){return '<img src="'+f+'" alt="">';}).join('')+(im.length>4?'<span>+'+(im.length-4)+'</span>':'')+'</div>':'')+'</div>';
@@ -1267,53 +1279,63 @@ function renderPForm(){
   var hay=P.fotos.length>0;
   $('#pBtnCam').innerHTML=(hay?'<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>')+(hay?'Añadir otra foto':'Hacer foto');
   $('#pBtnGal').textContent=hay?'Añadir de la galería':'De la galería';$('#pBtnCam').className='btn '+(hay?'acc':'pri');
+  $('#pTipoP').className='btn '+(P.tipo==='Palet'?'pri':'sec');$('#pTipoB').className='btn '+(P.tipo==='Bulto'?'pri':'sec');
   $('#pEtqWrap').classList.toggle('hidden',!P.etq);if(P.etq)$('#pEtqThumb').src=P.etq;
   $('#pEtqTxt').textContent=P.etq?'Repetir foto de la etiqueta':'Fotografiar etiqueta';$('#pFotoEtiq').className='btn '+(P.etq?'sec':'pri')+' big';
 }
-function renderZonas(){var z=cfg.zonas||[];$('#pZonas').innerHTML=z.map(function(n){return '<button type="button" class="chip" data-z="'+esc(n)+'">'+esc(n)+'</button>';}).join('');}
+function renderZonas(){var z=cfg.zonas||[],h=z.map(function(n){return '<button type="button" class="chip" data-z="'+esc(n)+'">'+esc(n)+'</button>';}).join('');$('#pZonas').innerHTML=h;$('#pZonasOk').innerHTML=h;}
 function abrirPForm(rec){
-  P={id:rec?rec.id:null,ts:rec?rec.ts:null,etq:rec?rec.etq:null,fotos:rec?rec.fotos.slice():[]};
-  $('#pZona').value=rec?rec.zona:'';$('#pNota').value=rec?(rec.nota||''):'';
+  P={id:rec?rec.id:null,ts:rec?rec.ts:null,tipo:rec?(rec.tipo||'Palet'):'Palet',etq:rec?rec.etq:null,fotos:rec?rec.fotos.slice():[]};
+  $('#pZona').value=rec?rec.zona:'';$('#pZonaOk').value=rec?(rec.zonaOk||''):'';$('#pLoc').value=rec?(rec.loc||''):'';$('#pNota').value=rec?(rec.nota||''):'';
   $('#pBorrar').classList.toggle('hidden',!rec);$('#pSigue').classList.toggle('hidden',!!rec);
   renderZonas();renderPForm();ver('vPForm');
 }
 function guardarPal(sigue){
   var zona=$('#pZona').value.trim().replace(/\s+/g,' ').toUpperCase(),nota=$('#pNota').value.trim();
+  var loc=$('#pLoc').value.trim().replace(/\s+/g,' ').toUpperCase(),zonaOk=$('#pZonaOk').value.trim().replace(/\s+/g,' ').toUpperCase();
+  if(!loc){toast('Indica la localidad de destino');$('#pLoc').focus();return;}
   if(!zona){toast('Indica la zona donde lo has encontrado');$('#pZona').focus();return;}
+  if(!zonaOk){toast('Indica la zona correcta donde debe ir');$('#pZonaOk').focus();return;}
   if(!P.etq&&!P.fotos.length){toast('Añade la foto de la etiqueta o alguna foto del palet');return;}
-  var rec={id:P.id||uid(),zona:zona,etq:P.etq,fotos:P.fotos.slice(),nota:nota,ts:P.ts||Date.now()};
+  var rec={id:P.id||uid(),tipo:P.tipo,loc:loc,zonaOk:zonaOk,zona:zona,etq:P.etq,fotos:P.fotos.slice(),nota:nota,ts:P.ts||Date.now()};
   if(P.id)S.pal=S.pal.map(function(e){return e.id===P.id?rec:e;});else S.pal.push(rec);
-  var z=(cfg.zonas||[]).filter(function(n){return n!==zona;});z.unshift(zona);cfg.zonas=z.slice(0,10);jset('vol_cfg',cfg);
-  guardar();renderPLista();toast('Guardado · '+zona,2200);
+  var z=(cfg.zonas||[]).filter(function(n){return n!==zona&&n!==zonaOk;});z.unshift(zonaOk);z.unshift(zona);cfg.zonas=z.slice(0,12);jset('vol_cfg',cfg);
+  guardar();renderPLista();toast('Guardado · '+P.tipo+' en '+zona,2200);
   if(sigue)abrirPForm(null);else ver('vPLista');
 }
 function sellarZona(url,zona,sub){return new Promise(function(res){var im=new Image();im.onload=function(){
   var W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');g.drawImage(im,0,0,W,H);
-  var base=Math.max(40,Math.round(Math.min(W,H)*0.075)),bh=Math.round(base*2.05),m=Math.round(base*0.45),fs=Math.round(base*1.0),txt='ZONA: '+zona;
-  g.fillStyle='#d00000';g.fillRect(0,0,W,bh);g.fillStyle='#8f0000';g.fillRect(0,bh,W,Math.max(3,Math.round(base*0.08)));
-  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#ffe600';
-  g.font='bold '+fs+'px Arial,Helvetica,sans-serif';while(g.measureText(txt).width>W-2*m&&fs>14){fs-=2;g.font='bold '+fs+'px Arial,Helvetica,sans-serif';}
-  g.fillText(txt,m,bh*0.36);
+  var base=Math.max(40,Math.round(Math.min(W,H)*0.075)),m=Math.round(base*0.45),fs=Math.round(base*0.95),txt='LOCALIZADO EN TRAMO ERRÓNEO: '+zona,lin=[txt];
+  g.font='bold '+fs+'px Arial,Helvetica,sans-serif';
+  if(g.measureText(txt).width>W-2*m){fs=Math.round(base*0.95);g.font='bold '+fs+'px Arial,Helvetica,sans-serif';
+    var minF=Math.round(base*0.62),f=fs;while(g.measureText(txt).width>W-2*m&&f>minF){f-=2;g.font='bold '+f+'px Arial,Helvetica,sans-serif';}
+    if(g.measureText(txt).width>W-2*m){lin=['LOCALIZADO EN TRAMO ERRÓNEO:',zona];f=fs;g.font='bold '+f+'px Arial,Helvetica,sans-serif';
+      while((g.measureText(lin[0]).width>W-2*m||g.measureText(lin[1]).width>W-2*m)&&f>14){f-=2;g.font='bold '+f+'px Arial,Helvetica,sans-serif';}}
+    fs=f;}
   var f2=Math.round(base*0.5);g.font='bold '+f2+'px Arial,Helvetica,sans-serif';while(g.measureText(sub).width>W-2*m&&f2>10){f2-=1;g.font='bold '+f2+'px Arial,Helvetica,sans-serif';}
-  g.fillText(sub,m,bh*0.78);
+  var lh=Math.round(fs*1.18),bh=Math.round(m*0.9+lin.length*lh+f2*1.5+m*0.4);
+  g.fillStyle='#d00000';g.fillRect(0,0,W,bh);g.fillStyle='#8f0000';g.fillRect(0,bh,W,Math.max(3,Math.round(base*0.08)));
+  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#ffe600';g.font='bold '+fs+'px Arial,Helvetica,sans-serif';
+  var y=Math.round(m*0.9)+lh/2;lin.forEach(function(l){g.fillText(l,m,y);y+=lh;});
+  g.font='bold '+f2+'px Arial,Helvetica,sans-serif';g.fillText(sub,m,y-lh/2+f2*1.1);
   res(c.toDataURL('image/jpeg',0.84));};im.onerror=function(){res(url);};im.src=url;});}
 function prepararPal(){
   var files=[],lineas=[],jobs=[],usados={},nf=0,bytes=0,res=[];
   S.pal.forEach(function(e,ei){
-    var zs=e.zona.replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]+/g,'_').replace(/^_+|_+$/g,'')||'zona',pre='PALET_'+(ei+1)+'_'+zs;
+    var zs=e.zona.replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]+/g,'_').replace(/^_+|_+$/g,'')||'zona',tp=(e.tipo||'Palet').toUpperCase(),pre=tp+'_'+(ei+1)+'_'+zs;
     var imgs=[];if(e.etq)imgs.push({u:e.etq,n:pre+'_etiqueta',t:'ETIQUETA'});
     e.fotos.forEach(function(f,i){imgs.push({u:f,n:pre+'_foto'+(i+1),t:'FOTO '+(i+1)+' de '+e.fotos.length});});
     var nombres=[];
     imgs.forEach(function(x){var k=x.n,c=1;while(usados[k]){c++;k=x.n+'_'+c;}usados[k]=1;x.k=k+'.jpg';nombres.push(x.k);
-      var sub='PALET '+(ei+1)+' de '+S.pal.length+' · '+x.t+' · '+fechaDe(e.ts)+' '+horaES(e.ts);
+      var sub=tp+' '+(ei+1)+' de '+S.pal.length+' · '+x.t+' · DEBE IR EN: '+e.zonaOk+' · '+fechaDe(e.ts)+' '+horaES(e.ts);
       jobs.push(sellarZona(x.u,e.zona,sub).then(function(st){res.push({ei:ei,k:x.k,st:st});}));});
-    lineas.push('- Palet '+(ei+1)+' · zona '+e.zona+' · hallado a las '+horaES(e.ts)+' ('+nombres.length+' foto'+(nombres.length===1?'':'s')+')'+(e.nota?'\n  Observaciones: '+e.nota.replace(/\n+/g,' '):''));
+    lineas.push('- '+(e.tipo||'Palet')+' '+(ei+1)+' · destino: '+(e.loc||'—')+' · localizado en tramo erróneo: '+e.zona+' · debe ir en: '+(e.zonaOk||'—')+' · hallado a las '+horaES(e.ts)+' ('+nombres.length+' foto'+(nombres.length===1?'':'s')+')'+(e.nota?'\n  Observaciones: '+e.nota.replace(/\n+/g,' '):''));
   });
   return Promise.all(jobs).then(function(){
     res.sort(function(a,b){return a.ei-b.ei;});
     res.forEach(function(r){var fl=dataFile(r.st,r.k);files.push(fl);bytes+=fl.size;nf++;});
-    return {mb:bytes/1048576,nf:nf,files:files,destino:cfg.destinoPal||cfg.destino,asunto:'Palets mal colocados en la nave - '+fechaES(),
-      cuerpo:'Palets mal colocados en la nave ('+fechaES()+'). Cada foto lleva arriba una franja roja con la zona donde se encontró el palet, para revisar las cámaras de esa zona a la hora indicada.\n\nPALETS:\n'+lineas.join('\n')+(cfg.operario?'\n\nOperario: '+cfg.operario:'')};
+    return {mb:bytes/1048576,nf:nf,files:files,destino:cfg.destinoPal||cfg.destino,asunto:'Palets y bultos mal colocados en la nave - '+fechaES(),
+      cuerpo:'Palets y bultos mal colocados en la nave ('+fechaES()+'). Cada foto lleva arriba una franja roja con el tramo donde se encontró la mercancía, para revisar las cámaras de esa zona a la hora indicada.\n\nREGISTROS:\n'+lineas.join('\n')+(cfg.operario?'\n\nOperario: '+cfg.operario:'')};
   });
 }
 function vaciarPalTras(){S.palUltimo={ts:Date.now(),lista:S.pal};S.pal=[];guardar();renderPLista();}
@@ -1323,7 +1345,7 @@ function enviarPal(){
   prepararPal().then(function(p){
     carga(false);
     var copia=cfg.copiar==='asunto'?'el <b>asunto</b>':'el <b>destinatario</b>';
-    return dlg('Fotos listas','<p><b>'+S.pal.length+'</b> palet'+(S.pal.length>1?'s':'')+' · '+p.nf+' foto'+(p.nf===1?'':'s')+' ('+p.mb.toFixed(1)+' MB).</p>'+(p.mb>20?'<p style="color:#c62828"><b>Atención: el correo pesa más de 20 MB y puede ser rechazado. Envía por partes.</b></p>':'')+
+    return dlg('Fotos listas','<p><b>'+S.pal.length+'</b> registro'+(S.pal.length>1?'s':'')+' · '+p.nf+' foto'+(p.nf===1?'':'s')+' ('+p.mb.toFixed(1)+' MB).</p>'+(p.mb>20?'<p style="color:#c62828"><b>Atención: el correo pesa más de 20 MB y puede ser rechazado. Envía por partes.</b></p>':'')+
       '<p style="margin-bottom:2px">Para: <b>'+(p.destino?esc(p.destino):'(configúralo en Ajustes)')+'</b></p><p style="margin-top:2px">Asunto: <b>'+esc(p.asunto)+'</b></p>'+
       '<p style="font-size:14px;color:#5b6877">El móvil no deja rellenar «Para» ni «Asunto» cuando hay adjuntos. Al pulsar «Abrir correo» se copia '+copia+': toca el campo y pulsa <b>Pegar</b>.</p>',
       [{t:'Cancelar',v:false,cls:'ghost'},{t:'Abrir correo',v:true,cls:'pri'}]).then(function(ok){
@@ -1352,14 +1374,16 @@ $('#pBtnCam').onclick=function(){if(P.fotos.length>=12){toast('Máximo 12 fotos 
 $('#pBtnGal').onclick=function(){if(P.fotos.length>=12){toast('Máximo 12 fotos por palet');return;}$('#inPGal').click();};
 $('#inPCam').onchange=addPFotos;$('#inPGal').onchange=addPFotos;
 $('#pFotos').onclick=function(e){var b=e.target.closest('button');if(!b)return;P.fotos.splice(+b.dataset.i,1);renderPForm();};
+$('#pTipoP').onclick=function(){P.tipo='Palet';renderPForm();};$('#pTipoB').onclick=function(){P.tipo='Bulto';renderPForm();};
+$('#pZonasOk').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;$('#pZonaOk').value=b.dataset.z;};
 $('#pZonas').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;$('#pZona').value=b.dataset.z;};
-$('#pBorrar').onclick=function(){confirmar('Eliminar','¿Eliminar este palet de la lista?','Eliminar',true).then(function(ok){if(!ok)return;S.pal=S.pal.filter(function(e){return e.id!==P.id;});guardar();renderPLista();ver('vPLista');});};
+$('#pBorrar').onclick=function(){confirmar('Eliminar','¿Eliminar este registro de la lista?','Eliminar',true).then(function(ok){if(!ok)return;S.pal=S.pal.filter(function(e){return e.id!==P.id;});guardar();renderPLista();ver('vPLista');});};
 $('#pItems').onclick=function(e){var it=e.target.closest('.it');if(!it)return;var rec=S.pal.filter(function(x){return x.id===it.dataset.id;})[0];if(rec)abrirPForm(rec);};
-$('#bVaciarPLista').onclick=function(){confirmar('Vaciar lista','Se borrarán los '+S.pal.length+' palets de la lista actual. Podrás recuperarlos desde Ajustes.','Vaciar',true).then(function(ok){if(!ok)return;vaciarPalTras();toast('Lista vaciada');});};
-$('#bRecuperarPal').onclick=function(){confirmar('Recuperar palets mal colocados','Se añadirán a la lista actual los '+S.palUltimo.lista.length+' palets de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.pal=S.palUltimo.lista.concat(S.pal);S.palUltimo=null;guardar();renderPLista();$('#vAjustes').classList.add('hidden');toast('Recuperados');});};
+$('#bVaciarPLista').onclick=function(){confirmar('Vaciar lista','Se borrarán los '+S.pal.length+' registros de la lista actual. Podrás recuperarlos desde Ajustes.','Vaciar',true).then(function(ok){if(!ok)return;vaciarPalTras();toast('Lista vaciada');});};
+$('#bRecuperarPal').onclick=function(){confirmar('Recuperar palets y bultos','Se añadirán a la lista actual los '+S.palUltimo.lista.length+' registros de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.pal=S.palUltimo.lista.concat(S.pal);S.palUltimo=null;guardar();renderPLista();$('#vAjustes').classList.add('hidden');toast('Recuperados');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-42';
+var BUILD='2026-12-20-43';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
