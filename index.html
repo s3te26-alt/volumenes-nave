@@ -109,8 +109,9 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
   <!-- LISTA -->
   <section id="vLista">
     <div class="resumen" id="resumen"></div>
+    <div id="vaciaWrap" class="hidden" style="padding:0 12px 10px"><button class="btn dng sm" id="bVaciarLista" style="width:100%">Vaciar lista actual</button></div>
     <div id="items"></div>
-    <div id="vaciaWrap" class="hidden" style="padding:4px 16px 110px"><button class="btn dng sm" id="bVaciarLista" style="width:100%">Vaciar lista (empezar de cero)</button></div>
+    
     <div class="vacio" id="vacio">
       <p><b>Lista vacía</b></p>
       <p>Pulsa <b>Añadir</b> para fotografiar la etiqueta de una expedición y medirla.</p>
@@ -212,7 +213,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <div class="nota" id="tplInfo" style="margin:0 0 10px"></div>
       <button class="btn sec sm" id="bBorrarTpl" style="width:100%">Olvidar etiquetas aprendidas</button>
       <button class="btn sec sm" id="bRecuperar" style="width:100%;margin-top:8px">Recuperar última lista (envío o día anterior)</button>
-      <button class="btn dng sm" id="bVaciar" style="width:100%;margin-top:8px">Vaciar la lista actual</button>
     </div>
   </div>
 </div>
@@ -770,7 +770,6 @@ $('#bProbar').onclick=function(){
 $('#bBorrarTpl').onclick=function(){confirmar('Olvidar etiquetas','Se borrará lo aprendido sobre dónde está el número en cada tipo de etiqueta.','Olvidar',true).then(function(ok){if(ok){tpls=[];jset('vol_tpl',tpls);$('#tplInfo').textContent='Aún no ha aprendido ninguna etiqueta.';}});};
 $('#bRecuperar').onclick=function(){confirmar('Recuperar último envío','Se añadirán a la lista actual las '+S.ultimo.lista.length+' expediciones del último envío.','Recuperar').then(function(ok){if(!ok)return;S.lista=S.ultimo.lista.concat(S.lista);S.ultimo=null;guardar();renderLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 $('#bVaciarLista').onclick=function(){confirmar('Vaciar lista','Se borrarán las '+S.lista.length+' expediciones de hoy. Si no las has enviado, se pierden (podrás recuperarlas desde Ajustes hasta que vacíes otra lista).','Vaciar',true).then(function(ok){if(!ok)return;S.ultimo={ts:Date.now(),lista:S.lista};S.lista=[];guardar();renderLista();toast('Lista vacía');});};
-$('#bVaciar').onclick=function(){confirmar('Vaciar lista','Se borrarán las '+S.lista.length+' expediciones de la lista actual sin enviarlas.','Vaciar',true).then(function(ok){if(!ok)return;S.ultimo={ts:Date.now(),lista:S.lista};S.lista=[];guardar();renderLista();$('#vAjustes').classList.add('hidden');});};
 
 /* ---------- uso sin conexión ---------- */
 try{if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(){window.__swListo=true;});}}catch(e){}
