@@ -875,6 +875,10 @@ function renderRLista(){
 function renderRFotos(){
   $('#rFotos').innerHTML=F.fotos.map(function(f,i){return '<div class="th"><img src="'+f+'" alt=""><button data-i="'+i+'" aria-label="Quitar">×</button></div>';}).join('');
   $('#rFotos').classList.toggle('hidden',!F.fotos.length);
+  var hay=F.fotos.length>0;
+  $('#rBtnCam').innerHTML=(hay?'<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>')+(hay?'Añadir otra foto':'Hacer foto');
+  $('#rBtnGal').textContent=hay?'Añadir de la galería':'De la galería';
+  $('#rBtnCam').className='btn '+(hay?'acc':'pri');
 }
 function abrirRForm(rec){
   ID=ROT;
@@ -1108,7 +1112,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-23';
+var BUILD='2026-12-20-24';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
