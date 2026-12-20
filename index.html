@@ -983,7 +983,7 @@ function prepararRot(){
   return Promise.all(jobs).then(function(){return crearPDFRot(minis,names);}).then(function(doc){
     var blob=doc.output('blob'),files=[new File([blob],'roturas_averias_'+fechaES().replace(/\//g,'-')+'.pdf',{type:'application/pdf'})],bytes=blob.size,nf=0;
     S.rot.forEach(function(e,ei){e.fotos.forEach(function(f,i){var fl=dataFile(f,names[ei][i]);files.push(fl);bytes+=fl.size;nf++;});});
-    return {mb:bytes/1048576,nf:nf,files:files,asunto:'Roturas/Averias detectadas en la nave - '+fechaES()+' - '+ACCION_ROT,cuerpo:'Roturas y averías detectadas en la nave ('+fechaES()+'). Informe en PDF y fotos adjuntas.\n\nQUÉ HACER: '+ACCION_ROT+'.'+(cfg.operario?'\n\nOperario: '+cfg.operario:'')};
+    return {mb:bytes/1048576,nf:nf,files:files,asunto:'Roturas/Averias detectadas en la nave - '+fechaES(),cuerpo:'Roturas y averías detectadas en la nave ('+fechaES()+'). Informe en PDF y fotos adjuntas.\n\nQUÉ HACER: '+ACCION_ROT+'.'+(cfg.operario?'\n\nOperario: '+cfg.operario:'')};
   });
 }
 function vaciarRotTras(){S.rotUltimo={ts:Date.now(),lista:S.rot};S.rot=[];guardar();renderRLista();}
@@ -1101,7 +1101,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-16';
+var BUILD='2026-12-20-17';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
