@@ -915,11 +915,22 @@ function guardarRot(sigue){
   }else fin(null);
 }
 function miniatura(url,max,q){return new Promise(function(res){var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q));};im.onerror=function(){res(url);};im.src=url;});}
+function sellar(url,num,i,n){return new Promise(function(res){var im=new Image();im.onload=function(){
+  var W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');g.drawImage(im,0,0,W,H);
+  var bh=Math.max(64,Math.round(Math.min(W,H)*0.11)),fs=Math.round(bh*0.58),txt='EXPEDICIÓN '+num,sub='Foto '+i+' de '+n+' · '+fechaES();
+  g.fillStyle='rgba(15,61,110,0.93)';g.fillRect(0,0,W,bh);g.fillStyle='#ff8a00';g.fillRect(0,bh,W,Math.max(4,Math.round(bh*0.07)));
+  g.textBaseline='middle';g.fillStyle='#fff';g.font='bold '+fs+'px Arial,Helvetica,sans-serif';
+  var f2=Math.round(fs*0.55);g.font='bold '+f2+'px Arial,Helvetica,sans-serif';var wsub=g.measureText(sub).width;
+  g.font='bold '+fs+'px Arial,Helvetica,sans-serif';var m=Math.round(bh*0.3),maxw=W-2*m-wsub-m;
+  while(g.measureText(txt).width>maxw&&fs>16){fs-=2;g.font='bold '+fs+'px Arial,Helvetica,sans-serif';}
+  g.textAlign='left';g.fillText(txt,m,bh/2);
+  g.font='bold '+f2+'px Arial,Helvetica,sans-serif';g.textAlign='right';g.fillStyle='#ffd08a';g.fillText(sub,W-m,bh/2);
+  res(c.toDataURL('image/jpeg',0.82));};im.onerror=function(){res(url);};im.src=url;});}
 function nombresFotos(){
   var usados={};
   return S.rot.map(function(e){
     var base=e.numero.replace(/[^A-Za-z0-9_-]/g,'')||'exp';
-    return e.fotos.map(function(f,i){var n=base+'_foto'+(i+1),k=n,c=1;while(usados[k]){c++;k=n+'_'+c;}usados[k]=1;return k+'.jpg';});
+    return e.fotos.map(function(f,i){var n='EXP_'+base+'_foto'+(i+1)+'de'+e.fotos.length,k=n,c=1;while(usados[k]){c++;k=n+'_'+c;}usados[k]=1;return k+'.jpg';});
   });
 }
 function crearPDFRot(minis,names){
@@ -950,7 +961,7 @@ function crearPDFRot(minis,names){
     font('italic',8.5);ink(GREY);
     font('bold',9.5);ink(RED);var ac=doc.splitTextToSize('QUÉ HACER: '+ACCION_ROT+'.',CW);doc.text(ac,M,y);y+=ac.length*4.2+1.5;
     font('italic',8.5);ink(GREY);
-    var tip=doc.splitTextToSize('Las fotos originales van adjuntas al correo con el nombre que figura bajo cada miniatura: toca una para abrirla y guardarla en tu equipo.',CW);
+    var tip=doc.splitTextToSize('Las fotos van adjuntas al correo con el número de expedición escrito en la propia foto y en su nombre de archivo (el que figura bajo cada miniatura).',CW);
     doc.text(tip,M,y);y+=tip.length*3.9+3;
     var cols=3,pw=(wi-2*3)/cols,ph=44,rowH=ph+9;
     S.rot.forEach(function(e,ei){
@@ -976,7 +987,7 @@ function crearPDFRot(minis,names){
             var im=minis[ei][k],pr=doc.getImageProperties(im),kk=Math.min(pw/pr.width,ph/pr.height),w=pr.width*kk,h=pr.height*kk;
             doc.addImage(im,'JPEG',cx+(pw-w)/2,cy+(ph-h)/2,w,h);line([200,208,220]);doc.setLineWidth(0.2);doc.rect(cx+(pw-w)/2,cy+(ph-h)/2,w,h);
           }catch(er){}
-          font('normal',7);ink(GREY);doc.text('Foto '+(k+1)+' · '+names[ei][k],cx,cy+ph+4);
+          font('bold',7.5);ink(INK);doc.text(names[ei][k],cx,cy+ph+4.2);
         }
         y+=rowH;
       }
@@ -989,12 +1000,12 @@ function crearPDFRot(minis,names){
 }
 var ACCION_ROT='Si la expedición no tiene la avería grabada en el sistema, grabarla y subir las fotos';
 function prepararRot(){
-  var names=nombresFotos(),minis=S.rot.map(function(){return [];}),jobs=[];
-  S.rot.forEach(function(e,ei){e.fotos.forEach(function(f,i){jobs.push(miniatura(f,800,0.72).then(function(m){minis[ei][i]=m;}));});});
+  var names=nombresFotos(),minis=S.rot.map(function(){return [];}),sell=S.rot.map(function(){return [];}),jobs=[];
+  S.rot.forEach(function(e,ei){e.fotos.forEach(function(f,i){jobs.push(sellar(f,e.numero,i+1,e.fotos.length).then(function(st){sell[ei][i]=st;return miniatura(st,800,0.72);}).then(function(m){minis[ei][i]=m;}));});});
   return Promise.all(jobs).then(function(){return crearPDFRot(minis,names);}).then(function(doc){
     var blob=doc.output('blob'),files=[new File([blob],'roturas_averias_'+fechaES().replace(/\//g,'-')+'.pdf',{type:'application/pdf'})],bytes=blob.size,nf=0;
-    S.rot.forEach(function(e,ei){e.fotos.forEach(function(f,i){var fl=dataFile(f,names[ei][i]);files.push(fl);bytes+=fl.size;nf++;});});
-    return {mb:bytes/1048576,nf:nf,files:files,asunto:'Roturas/Averias detectadas en la nave - '+fechaES(),cuerpo:'Roturas y averías detectadas en la nave ('+fechaES()+'). Informe en PDF y fotos adjuntas.\n\nQUÉ HACER: '+ACCION_ROT+'.'+(cfg.operario?'\n\nOperario: '+cfg.operario:'')};
+    S.rot.forEach(function(e,ei){e.fotos.forEach(function(f,i){var fl=dataFile(sell[ei][i],names[ei][i]);files.push(fl);bytes+=fl.size;nf++;});});
+    return {mb:bytes/1048576,nf:nf,files:files,asunto:'Roturas/Averias detectadas en la nave - '+fechaES(),cuerpo:'Roturas y averías detectadas en la nave ('+fechaES()+'). Informe en PDF y fotos adjuntas. Cada foto lleva escrito arriba el número de expedición.\n\nQUÉ HACER: '+ACCION_ROT+'.\n\nEXPEDICIONES:\n'+S.rot.map(function(e,ei){return '- '+e.numero+' ('+e.fotos.length+' foto'+(e.fotos.length===1?'':'s')+'): '+names[ei].join(', ');}).join('\n')+(cfg.operario?'\n\nOperario: '+cfg.operario:'')};
   });
 }
 function vaciarRotTras(){S.rotUltimo={ts:Date.now(),lista:S.rot};S.rot=[];guardar();renderRLista();}
@@ -1112,7 +1123,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-24';
+var BUILD='2026-12-20-25';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
