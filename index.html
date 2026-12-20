@@ -214,7 +214,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <div class="volbox"><span>Volumen total</span><b id="fVol">0,000 m³</b></div>
       <div class="alerta am hidden" id="hint"></div>
       <div class="alerta rj hidden" id="aviso60"></div>
-      <label class="chk"><input type="checkbox" id="fEsp"> Mercancía especial (más de 2,40 m de longitud)</label>
+      <label class="chk"><input type="checkbox" id="fEsp"> Mercancía especial (de 2,40 m a 4 m de longitud)</label>
       <div class="nota hidden" id="espAuto">Marcada automáticamente porque una medida supera 2,40 m. Puedes cambiarla.</div>
     </div>
 
@@ -400,8 +400,8 @@ function parcial(x){var p=[];if(x&&x.a>0)p.push('ancho '+fcm(x.a));if(x&&x.l>0)p
 function detalle(e){
   if(e.bultos===1){var x=e.medidas[0];return bok(x)?'Ancho '+fcm(x.a)+' · Largo '+fcm(x.l)+' · Alto '+fcm(x.h)+' cm':(parcial(x)?parcial(x)+' cm':'Sin medir');}
   var omit=0,t=[];
-  e.medidas.forEach(function(x,i){if(bok(x))t.push('B'+(i+1)+': '+fcm(x.a)+'×'+fcm(x.l)+'×'+fcm(x.h));else if(parcial(x))t.push('B'+(i+1)+': '+parcial(x));else if(e.especial)omit++;else t.push('B'+(i+1)+': sin medir');});
-  return t.join(' · ')+' cm'+(omit?' · resto sin medir (especial)':'');
+  e.medidas.forEach(function(x,i){if(bok(x))t.push('B'+(i+1)+': '+fcm(x.a)+'×'+fcm(x.l)+'×'+fcm(x.h));else if(parcial(x))t.push('B'+(i+1)+': '+parcial(x));else if(e.especial||e.pesar60)omit++;else t.push('B'+(i+1)+': sin medir');});
+  return t.join(' · ')+' cm'+(omit?' · resto sin medir (bulto largo)':'');
 }
 function nOk(e){return e.medidas.filter(bok).length;}
 function renderLista(){
@@ -459,27 +459,28 @@ function renderBultos(){
   }).join('');
 }
 function medidas(){
-  var r={n:F.bm.length,ok:0,vol:0,mx:0,o240:[],o400:[],list:[]};
+  var r={n:F.bm.length,ok:0,vol:0,mx:0,o240:[],o400:[],oesp:[],list:[]};
   F.bm.forEach(function(b,i){
     var a=pn(b.a),l=pn(b.l),h=pn(b.h),ok=a>0&&l>0&&h>0,mx=Math.max(a,l,h);
     r.list.push({a:a,l:l,h:h,ok:ok,vol:ok?a*l*h/1e6:0});
     if(ok){r.ok++;r.vol+=a*l*h/1e6;}
-    if(mx>r.mx)r.mx=mx;if(mx>240)r.o240.push(i+1);if(mx>400)r.o400.push(i+1);
+    if(mx>r.mx)r.mx=mx;if(mx>240)r.o240.push(i+1);if(mx>400)r.o400.push(i+1);if(mx>240&&mx<=400)r.oesp.push(i+1);
   });
   return r;
 }
 function calc(){
   var m=medidas(),falta=m.n-m.ok;
-  if(!F.espManual)$('#fEsp').checked=m.o240.length>0;
+  if(!F.espManual)$('#fEsp').checked=m.oesp.length>0;
   m.list.forEach(function(x,i){var el=$('#bv'+i);if(el)el.textContent=x.ok?fm(x.vol)+' m³':'sin medir';});
   $('#fVol').textContent=fm(m.vol)+' m³';
   var esp=$('#fEsp').checked;
-  $('#incAv').classList.toggle('hidden',falta<=0||esp);
-  $('#espSin').classList.toggle('hidden',!(falta>0&&esp));
-  $('#espSin').textContent='MERCANCÍA ESPECIAL: no hace falta medir el resto de bultos. Basta con la medida del bulto largo (puedes poner solo el largo).';
+  var ex=esp||m.o400.length>0;
+  $('#incAv').classList.toggle('hidden',falta<=0||ex);
+  $('#espSin').classList.toggle('hidden',!(falta>0&&ex));
+  $('#espSin').textContent=(esp?'MERCANCÍA ESPECIAL':'MEDIDA SUPERIOR A 4 M')+': no hace falta medir el resto de bultos. Basta con la medida del bulto largo (puedes poner solo el largo).';
   $('#incAv').textContent='EXPEDICIÓN INCOMPLETA: '+m.ok+' de '+m.n+' bultos medidos (falta'+(falta>1?'n ':' ')+falta+'). Se guardará resaltada para completarla.';
-  if(!F.espManual)$('#fEsp').checked=m.o240.length>0;
-  $('#espAuto').classList.toggle('hidden',!(m.o240.length&&$('#fEsp').checked&&!F.espManual));
+  if(!F.espManual)$('#fEsp').checked=m.oesp.length>0;
+  $('#espAuto').classList.toggle('hidden',!(m.oesp.length&&$('#fEsp').checked&&!F.espManual));
   $('#aviso60').classList.toggle('hidden',!m.o400.length);
   if(m.o400.length)$('#aviso60').textContent='Medida superior a 4 m '+(m.n>1?'en el bulto '+m.o400.join(', ')+'. ':'. ')+'DEBES REALIZAR LECTURA DE PESAJE CON LA CONSOLA RF (se guarda como producto/servicio 60 y se cobran 60 € en hoja de ruta).';
   var h='';
@@ -665,7 +666,7 @@ function guardarExp(sigue){
   function fin(){
     var fotos=F.fotos.slice();
     if(!F.id&&$('#fAdjEtiq').checked&&F.etiqFoto)fotos.unshift(F.etiqFoto);
-    var rec={id:F.id||uid(),numero:numero,bultos:m.n,medidas:m.list.map(function(x){return {a:x.a,l:x.l,h:x.h};}),vol:m.vol,incompleta:m.ok<m.n&&!$('#fEsp').checked,especial:$('#fEsp').checked,espManual:F.espManual,pesar60:m.o400.length>0,fotos:fotos,nota:$('#fNota').value.trim(),ts:F.ts||Date.now()};
+    var rec={id:F.id||uid(),numero:numero,bultos:m.n,medidas:m.list.map(function(x){return {a:x.a,l:x.l,h:x.h};}),vol:m.vol,incompleta:m.ok<m.n&&!$('#fEsp').checked&&!m.o400.length,especial:$('#fEsp').checked,espManual:F.espManual,pesar60:m.o400.length>0,fotos:fotos,nota:$('#fNota').value.trim(),ts:F.ts||Date.now()};
     if(F.id){S.lista=S.lista.map(function(e){return e.id===F.id?rec:e;});}else{S.lista.push(rec);aprender(numero);}
     guardar();renderLista();
     toast(rec.incompleta?'Guardada INCOMPLETA ('+m.ok+' de '+m.n+' bultos)':'Guardada · '+fm(rec.vol)+' m³'+(rec.pesar60?' · LECTURA PESAJE CONSOLA RF':''),3200);
@@ -746,8 +747,8 @@ function crearPDF(){
       if(!e.incompleta&&e.bultos>1)ins.push({t:e.bultos+' bultos',bg:[226,232,241],fg:GREY});
       if(ins.length){var rb=r;ops.push([rb,function(Y){var x=xi;font('bold',7.5);ins.forEach(function(b){var w=doc.getTextWidth(b.t)+5;fill(b.bg);doc.roundedRect(x,Y+rb,w,5,1.2,1.2,'F');ink(b.fg);T(b.t,x+2.5,Y+rb+3.5);x+=w+2;});}]);r+=8;}
       var items=[],omit=0;
-      e.medidas.forEach(function(x,k){if(bok(x))items.push({t:'Bulto '+(k+1)+':   '+fcm(x.a)+' × '+fcm(x.l)+' × '+fcm(x.h)+' cm',v:fm(x.a*x.l*x.h/1e6)+' m³',ok:true});else if(parcial(x))items.push({t:'Bulto '+(k+1)+':   '+parcial(x)+' cm',v:'',ok:true});else if(e.especial)omit++;else items.push({t:'Bulto '+(k+1)+':   SIN MEDIR',v:'',ok:false});});
-      if(omit)items.push({t:'Resto de bultos ('+omit+'): sin medir, no necesario en mercancía especial',v:'',ok:true});
+      e.medidas.forEach(function(x,k){if(bok(x))items.push({t:'Bulto '+(k+1)+':   '+fcm(x.a)+' × '+fcm(x.l)+' × '+fcm(x.h)+' cm',v:fm(x.a*x.l*x.h/1e6)+' m³',ok:true});else if(parcial(x))items.push({t:'Bulto '+(k+1)+':   '+parcial(x)+' cm',v:'',ok:true});else if(e.especial||e.pesar60)omit++;else items.push({t:'Bulto '+(k+1)+':   SIN MEDIR',v:'',ok:false});});
+      if(omit)items.push({t:'Resto de bultos ('+omit+'): sin medir, no necesario con mercancía especial o de más de 4 m',v:'',ok:true});
       var cols=items.length>6?2:1,colW=wi/cols,rows=Math.ceil(items.length/cols),rm=r;
       ops.push([rm,function(Y){items.forEach(function(it,i){var cx=xi+(i%cols)*colW,cy=Y+rm+Math.floor(i/cols)*5+3.6;font(it.ok?'normal':'bold',9.5);ink(it.ok?INK:RED);T(it.t,cx,cy);if(it.ok){font('bold',9.5);ink(NAVY);T(it.v,cx+colW-(cols>1?4:0),cy,{align:'right'});}});}]);
       r+=rows*5+1.5;
@@ -1116,7 +1117,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-29';
+var BUILD='2026-12-20-30';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
