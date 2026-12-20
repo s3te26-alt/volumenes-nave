@@ -662,7 +662,7 @@ function prepararCorreo(){
     var f=new Date().toISOString().slice(0,10),tot=0,inc=0;
     S.lista.forEach(function(e){tot+=e.vol;if(e.incompleta)inc++;});
     var blob=doc.output('blob');
-    return {mb:blob.size/1048576,inc:inc,files:[new File([blob],'mediciones_TDN_nave_'+fechaES().replace(/\//g,'-')+'.pdf',{type:'application/pdf'}),new File([csv()],'volumenes_'+f+'.csv',{type:'text/csv'})],asunto:'mediciones TDN en nave - '+fechaES(),cuerpo:'Informe de mediciones en nave ('+fechaES()+') en PDF adjunto.'+(cfg.operario?'\nOperario: '+cfg.operario:'')+(inc?'\nATENCIÓN: '+inc+' expedición(es) INCOMPLETA(S).':'')};
+    return {mb:blob.size/1048576,inc:inc,files:[new File([blob],'mediciones_TDN_nave_'+fechaES().replace(/\//g,'-')+'.pdf',{type:'application/pdf'})],asunto:'mediciones TDN en nave - '+fechaES(),cuerpo:'Informe de mediciones en nave ('+fechaES()+') en PDF adjunto.'+(cfg.operario?'\nOperario: '+cfg.operario:'')+(inc?'\nATENCIÓN: '+inc+' expedición(es) INCOMPLETA(S).':'')};
   });
 }
 function abrirCorreo(p){
@@ -690,7 +690,7 @@ function enviarCorreo(){
     var tot=S.lista.reduce(function(s,e){return s+e.vol;},0);
     var pr=dlg('Informe PDF listo','<p><b>'+S.lista.length+'</b> expediciones ('+p.mb.toFixed(1)+' MB).</p>'+(p.inc?'<p style="color:#c62828"><b>ATENCIÓN: '+p.inc+' expedición(es) INCOMPLETA(S).</b></p>':'')+
       '<p style="margin-bottom:2px">Para: <b>'+(cfg.destino?esc(cfg.destino):'(configúralo en Ajustes)')+'</b></p><p style="margin-top:2px">Asunto: <b>'+esc(p.asunto)+'</b></p>'+
-      '<p style="font-size:14px;color:#5b6877">Se adjuntan el PDF y el CSV. El móvil no deja rellenar «Para» ni «Asunto» cuando hay adjuntos. Al pulsar «Abrir correo» se copia '+(cfg.copiar==='asunto'?'el <b>asunto</b>':'el <b>destinatario</b>')+': toca el campo y pulsa <b>Pegar</b>. '+(cfg.copiar!=='asunto'?'':'El destinatario: escribe «'+esc((cfg.destino||'').slice(0,2))+'» y elige la sugerencia (o guarda la dirección como contacto).')+'</p>',
+      '<p style="font-size:14px;color:#5b6877">Se adjunta el PDF. El móvil no deja rellenar «Para» ni «Asunto» cuando hay adjuntos. Al pulsar «Abrir correo» se copia '+(cfg.copiar==='asunto'?'el <b>asunto</b>':'el <b>destinatario</b>')+': toca el campo y pulsa <b>Pegar</b>. '+(cfg.copiar!=='asunto'?'':'El destinatario: escribe «'+esc((cfg.destino||'').slice(0,2))+'» y elige la sugerencia (o guarda la dirección como contacto).')+'</p>',
       [{t:'Cancelar',v:false,cls:'ghost'},{t:'Abrir correo',v:true,cls:'pri'}]);
     return pr.then(function(ok){
       if(!ok)return;
@@ -787,7 +787,7 @@ $('#bVaciarLista').onclick=function(){confirmar('Vaciar lista','Se borrarán las
 try{if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(){window.__swListo=true;});}}catch(e){}
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-11';
+var BUILD='2026-12-20-12';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
