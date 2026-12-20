@@ -937,6 +937,8 @@ function crearPDFRot(minis,names){
     }
     cabecera(true);
     font('italic',8.5);ink(GREY);
+    font('bold',9.5);ink(RED);var ac=doc.splitTextToSize('QUÉ HACER: '+ACCION_ROT+'.',CW);doc.text(ac,M,y);y+=ac.length*4.2+1.5;
+    font('italic',8.5);ink(GREY);
     var tip=doc.splitTextToSize('Las fotos originales van adjuntas al correo con el nombre que figura bajo cada miniatura: toca una para abrirla y guardarla en tu equipo.',CW);
     doc.text(tip,M,y);y+=tip.length*3.9+3;
     var cols=3,pw=(wi-2*3)/cols,ph=44,rowH=ph+9;
@@ -974,13 +976,14 @@ function crearPDFRot(minis,names){
     return doc;
   });
 }
+var ACCION_ROT='Si la expedición no tiene la avería grabada en el sistema, grabarla y subir las fotos';
 function prepararRot(){
   var names=nombresFotos(),minis=S.rot.map(function(){return [];}),jobs=[];
   S.rot.forEach(function(e,ei){e.fotos.forEach(function(f,i){jobs.push(miniatura(f,800,0.72).then(function(m){minis[ei][i]=m;}));});});
   return Promise.all(jobs).then(function(){return crearPDFRot(minis,names);}).then(function(doc){
     var blob=doc.output('blob'),files=[new File([blob],'roturas_averias_'+fechaES().replace(/\//g,'-')+'.pdf',{type:'application/pdf'})],bytes=blob.size,nf=0;
     S.rot.forEach(function(e,ei){e.fotos.forEach(function(f,i){var fl=dataFile(f,names[ei][i]);files.push(fl);bytes+=fl.size;nf++;});});
-    return {mb:bytes/1048576,nf:nf,files:files,asunto:'Roturas/Averias detectadas en la nave',cuerpo:'Roturas y averías detectadas en la nave ('+fechaES()+'). Informe en PDF y fotos adjuntas.'+(cfg.operario?'\nOperario: '+cfg.operario:'')};
+    return {mb:bytes/1048576,nf:nf,files:files,asunto:'Roturas/Averias detectadas en la nave - '+fechaES()+' - '+ACCION_ROT,cuerpo:'Roturas y averías detectadas en la nave ('+fechaES()+'). Informe en PDF y fotos adjuntas.\n\nQUÉ HACER: '+ACCION_ROT+'.'+(cfg.operario?'\n\nOperario: '+cfg.operario:'')};
   });
 }
 function vaciarRotTras(){S.rotUltimo={ts:Date.now(),lista:S.rot};S.rot=[];guardar();renderRLista();}
@@ -1098,7 +1101,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-15';
+var BUILD='2026-12-20-16';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
