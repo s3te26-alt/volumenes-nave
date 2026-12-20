@@ -199,6 +199,8 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <input type="text" id="cOper" autocomplete="off">
       <label class="l">Email de destino</label>
       <input type="email" id="cDest" autocomplete="off" autocapitalize="none" placeholder="oficina@tuempresa.es">
+      <label class="l">Al abrir el correo, copiar al portapapeles</label>
+      <select id="cCopiar"><option value="asunto">El asunto (el destinatario lo sugiere el correo)</option><option value="destino">El destinatario (el asunto lo escribo yo)</option></select>
       <div class="nota">Al enviar se copia al portapapeles para que lo pegues en "Para".</div>
       <label class="l">Forma de envío</label>
       <select id="cModo"><option value="correo">Correo del móvil (sin servidor)</option><option value="servidor">Servidor de la empresa (automático)</option></select>
@@ -251,7 +253,7 @@ var DB={db:null,mem:{},
   set:function(k,v){var s=this;if(!s.db){s.mem[k]=v;return Promise.resolve();}return new Promise(function(res,rej){var t=s.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=function(){res();};t.onerror=function(){rej(t.error);};});}
 };
 var S={lista:[],ultimo:null};
-var cfg=Object.assign({operario:'',destino:'',server:'',clave:'',modo:'correo'},jget('vol_cfg',{}));
+var cfg=Object.assign({operario:'',destino:'',server:'',clave:'',modo:'correo',copiar:'asunto'},jget('vol_cfg',{}));
 var tpls=jget('vol_tpl',[]);
 var hoyK=function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
 function guardar(){S.dia=hoyK();return DB.set('estado',S).catch(function(){toast('No se pudo guardar en el móvil');});}
@@ -660,17 +662,17 @@ function prepararCorreo(){
     var f=new Date().toISOString().slice(0,10),tot=0,inc=0;
     S.lista.forEach(function(e){tot+=e.vol;if(e.incompleta)inc++;});
     var blob=doc.output('blob');
-    return {mb:blob.size/1048576,inc:inc,files:[new File([blob],'mediciones_TDN_nave_'+fechaES().replace(/\//g,'-')+'.pdf',{type:'application/pdf'}),new File([csv()],'volumenes_'+f+'.csv',{type:'text/csv'})],asunto:'mediciones TDN en nave - '+fechaES()};
+    return {mb:blob.size/1048576,inc:inc,files:[new File([blob],'mediciones_TDN_nave_'+fechaES().replace(/\//g,'-')+'.pdf',{type:'application/pdf'}),new File([csv()],'volumenes_'+f+'.csv',{type:'text/csv'})],asunto:'mediciones TDN en nave - '+fechaES(),cuerpo:'Informe de mediciones en nave ('+fechaES()+') en PDF adjunto.'+(cfg.operario?'\nOperario: '+cfg.operario:'')+(inc?'\nATENCIÓN: '+inc+' expedición(es) INCOMPLETA(S).':'')};
   });
 }
 function abrirCorreo(p){
-  try{if(cfg.destino&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cfg.destino).catch(function(){});}catch(e){}
+  try{var cc=cfg.copiar==='destino'?cfg.destino:p.asunto;if(cc&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cc).catch(function(){});}catch(e){}
   if(navigator.canShare&&navigator.canShare({files:p.files})){
-    return navigator.share({title:p.asunto,text:textoResumen(),files:p.files}).then(function(){return true;}).catch(function(e){if(e&&e.name==='AbortError')return false;throw e;});
+    return navigator.share({title:p.asunto,text:p.cuerpo,files:p.files}).then(function(){return true;}).catch(function(e){if(e&&e.name==='AbortError')return false;throw e;});
   }
   var a=document.createElement('a');a.href=URL.createObjectURL(p.files[0]);a.download=p.files[0].name;document.body.appendChild(a);a.click();a.remove();
   toast('PDF descargado: adjúntalo al correo.',5000);
-  location.href='mailto:'+encodeURIComponent(cfg.destino||'')+'?subject='+encodeURIComponent(p.asunto)+'&body='+encodeURIComponent(textoResumen().slice(0,1800));
+  location.href='mailto:'+encodeURIComponent(cfg.destino||'')+'?subject='+encodeURIComponent(p.asunto)+'&body='+encodeURIComponent(p.cuerpo);
   return Promise.resolve(true);
 }
 function vaciarTras(){S.ultimo={ts:Date.now(),lista:S.lista};S.lista=[];guardar();renderLista();}
@@ -686,12 +688,9 @@ function enviarCorreo(){
     carga(false);
     var tot=S.lista.reduce(function(s,e){return s+e.vol;},0);
     var pr=dlg('Informe PDF listo','<p><b>'+S.lista.length+'</b> expediciones ('+p.mb.toFixed(1)+' MB).</p>'+(p.inc?'<p style="color:#c62828"><b>ATENCIÓN: '+p.inc+' expedición(es) INCOMPLETA(S).</b></p>':'')+
-      '<p style="margin-bottom:2px">Para:</p><div style="display:flex;gap:6px;align-items:center"><b style="flex:1;word-break:break-all">'+(cfg.destino?esc(cfg.destino):'(configúralo en Ajustes)')+'</b><button class="btn sec sm" id="bCopD" style="flex:none">Copiar</button></div>'+
-      '<p style="margin-bottom:2px">Asunto:</p><div style="display:flex;gap:6px;align-items:center"><b style="flex:1">'+esc(p.asunto)+'</b><button class="btn sec sm" id="bCopA" style="flex:none">Copiar</button></div>'+
-      '<p style="font-size:14px;color:#5b6877">Al abrir el correo se adjuntan el PDF y el CSV. Si «Para» o «Asunto» salen vacíos, pégalos (el móvil no permite rellenarlos cuando hay archivos adjuntos).</p>',
+      '<p style="margin-bottom:2px">Para: <b>'+(cfg.destino?esc(cfg.destino):'(configúralo en Ajustes)')+'</b></p><p style="margin-top:2px">Asunto: <b>'+esc(p.asunto)+'</b></p>'+
+      '<p style="font-size:14px;color:#5b6877">Se adjuntan el PDF y el CSV. El móvil no deja rellenar «Para» ni «Asunto» cuando hay adjuntos. Al pulsar «Abrir correo» se copia '+(cfg.copiar==='destino'?'el <b>destinatario</b>':'el <b>asunto</b>')+': toca el campo y pulsa <b>Pegar</b>. '+(cfg.copiar==='destino'?'':'El destinatario: escribe «'+esc((cfg.destino||'').slice(0,2))+'» y elige la sugerencia (o guarda la dirección como contacto).')+'</p>',
       [{t:'Cancelar',v:false,cls:'ghost'},{t:'Abrir correo',v:true,cls:'pri'}]);
-    var cp=function(id,txt){var b=$(id);if(b)b.onclick=function(){try{navigator.clipboard.writeText(txt).then(function(){toast('Copiado');},function(){toast('No se pudo copiar');});}catch(e){toast('No se pudo copiar');}};};
-    cp('#bCopD',cfg.destino||'');cp('#bCopA',p.asunto);
     return pr.then(function(ok){
       if(!ok)return;
       return abrirCorreo(p).then(function(hecho){
@@ -714,12 +713,12 @@ function intentarEnvio(){
 
 /* ---------- ajustes ---------- */
 function abrirAjustes(){
-  $('#cOper').value=cfg.operario;$('#cDest').value=cfg.destino;$('#cModo').value=cfg.modo;$('#cardServer').classList.toggle('hidden',cfg.modo!=='servidor');$('#offInfo').textContent=window.__swListo?'Preparada para usar sin conexión.':(window.isSecureContext?'Preparando el uso sin conexión… (abre la app una vez con internet).':'Uso sin conexión no disponible: la app se abrió sin HTTPS.');$('#cServer').value=cfg.server;$('#cClave').value=cfg.clave;
+  $('#cOper').value=cfg.operario;$('#cDest').value=cfg.destino;$('#cModo').value=cfg.modo;$('#cCopiar').value=cfg.copiar||'asunto';$('#cardServer').classList.toggle('hidden',cfg.modo!=='servidor');$('#offInfo').textContent=window.__swListo?'Preparada para usar sin conexión.':(window.isSecureContext?'Preparando el uso sin conexión… (abre la app una vez con internet).':'Uso sin conexión no disponible: la app se abrió sin HTTPS.');$('#cServer').value=cfg.server;$('#cClave').value=cfg.clave;
   $('#tplInfo').textContent=tpls.length?('Etiquetas aprendidas: '+tpls.length+'. Cuantas más corrijas, mejor reconoce.'):'Aún no ha aprendido ninguna etiqueta.';
   $('#bRecuperar').classList.toggle('hidden',!(S.ultimo&&S.ultimo.lista&&S.ultimo.lista.length));
   $('#vAjustes').classList.remove('hidden');
 }
-function guardarCfg(){cfg.modo=$('#cModo').value;cfg.operario=$('#cOper').value.trim();cfg.destino=$('#cDest').value.trim();cfg.server=$('#cServer').value.trim();cfg.clave=$('#cClave').value.trim();jset('vol_cfg',cfg);}
+function guardarCfg(){cfg.modo=$('#cModo').value;cfg.copiar=$('#cCopiar').value;cfg.operario=$('#cOper').value.trim();cfg.destino=$('#cDest').value.trim();cfg.server=$('#cServer').value.trim();cfg.clave=$('#cClave').value.trim();jset('vol_cfg',cfg);}
 
 /* ---------- iconos de la app ---------- */
 function icono(sz){
@@ -787,7 +786,7 @@ $('#bVaciarLista').onclick=function(){confirmar('Vaciar lista','Se borrarán las
 try{if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.ready.then(function(){window.__swListo=true;});}}catch(e){}
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-8';
+var BUILD='2026-12-20-9';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
