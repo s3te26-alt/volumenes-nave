@@ -157,7 +157,11 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
             <rect x="84" y="46" width="172" height="64" rx="4" fill="#f2b01e"/>
             <rect x="84" y="46" width="172" height="64" rx="4" fill="none" stroke="#c98c0c" stroke-width="1"/>
             <rect x="88" y="92" width="164" height="7" fill="#111"/>
-            <g transform="translate(236 78) skewX(-14)"><text text-anchor="end" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#111">TDN</text></g>
+            <g transform="translate(190 52) skewX(-14) scale(.56)" fill="#16110a" fill-rule="evenodd">
+              <path d="M0 0H46V9H25V50H14V9H0Z"/>
+              <path d="M30 0H48Q66 0 66 17V33Q66 50 48 50H30ZM40 9V41H46Q56 41 56 30V20Q56 9 46 9Z"/>
+              <path d="M62 8H74L87 33V8H98V50H86L73 25V50H62Z"/>
+            </g>
             <rect x="84" y="110" width="236" height="5" fill="#4a4f55"/>
             <path d="M258 60h24q8 0 12 7l11 17q3 4 3 9v17H258z" fill="#f2b01e" stroke="#c98c0c" stroke-width="1"/>
             <path d="M264 64h19q4 0 6 3l9 15h-34z" fill="#1c2530"/><path d="M267 66h6l-6 12z" fill="#fff" opacity=".22"/>
@@ -1104,7 +1108,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-19';
+var BUILD='2026-12-20-22';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
