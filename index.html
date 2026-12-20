@@ -1072,27 +1072,33 @@ function numDe(t){t=t.replace(/^\s+|\s+$/g,'');if(!t)return null;
   m=t.match(/^(\S+)\s+metros?$/);if(m){var a2=palabras(m[1]);if(a2!==null)return a2*100;}
   return palabras(t);}
 function entenderMedidas(txt){
-  var t=sinAcentos(txt).replace(/(\d)\s*[x×*]\s*(?=\d)/g,'$1 por ').replace(/\b(por|x)\b/g,'|').replace(/[;:]/g,' ');
-  var p=t.split('|'),out=[];
-  for(var i=0;i<p.length&&out.length<3;i++){var n=numDe(p[i]);if(n===null||isNaN(n)||n<=0)return null;out.push(n);}
-  return out.length?out:null;}
-var REC=null,RECB=-1;
+  var t=sinAcentos(txt).replace(/(\d)\s*[x×*]\s*(?=\d)/g,'$1 por ').replace(/\b(por|pol|pro|x)\b/g,'|').replace(/[;:,](?!\d)/g,' ').replace(/\bcentimetros?\b|\bcm\b/g,' ');
+  var out=[null,null,null],h=false,lab=t.match(/\b(ancho|largo|alto)\b/g);
+  if(lab){var re=/\b(ancho|largo|alto)\b\s*([^|]*?)(?=\b(?:ancho|largo|alto)\b|$)/g,mm;
+    while((mm=re.exec(t))){var n=numDe(mm[2]);if(n!==null&&!isNaN(n)&&n>0){out[{ancho:0,largo:1,alto:2}[mm[1]]]=n;h=true;}}
+    return h?out:null;}
+  var p=t.split('|');
+  if(p.length===1){var tk=t.replace(/^\s+|\s+$/g,'').split(/\s+/);if(tk.length>1&&tk.every(function(w){return /^\d+([.,]\d+)?$/.test(w);}))p=tk;}
+  for(var i=0;i<p.length&&i<3;i++){var v=numDe(p[i]);if(v!==null&&!isNaN(v)&&v>0){out[i]=v;h=true;}}
+  return h?out:null;}
+var REC=null,RECB=-1,RECT=null;
 function dictar(i,btn){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){toast('Este navegador no permite dictado dentro de la app. Usa el micrófono del teclado del iPhone.',4500);return;}
-  if(REC){var mismo=RECB===i;try{REC.abort();}catch(x){}REC=null;Array.prototype.forEach.call(document.querySelectorAll('.mic.on'),function(b){b.classList.remove('on');});if(mismo)return;}
-  var r=new SR();r.lang='es-ES';r.interimResults=false;r.continuous=false;r.maxAlternatives=4;REC=r;RECB=i;
-  var fin=function(){if(REC===r)REC=null;btn.classList.remove('on');};
-  r.onresult=function(ev){var alts=[];for(var k=0;k<ev.results[0].length;k++)alts.push(ev.results[0][k].transcript);
-    var med=null,oido=alts[0]||'';for(var j=0;j<alts.length&&!med;j++)med=entenderMedidas(alts[j]);
-    if(!med){toast('No te he entendido: «'+oido+'». Di por ejemplo: 80 por 120 por 200',4500);return;}
-    var ks=['a','l','h'],ns=['Ancho','Largo','Alto'],tx=[];
-    med.forEach(function(v,q){F.bm[i][ks[q]]=String(v).replace('.',',');tx.push(ns[q]+' '+String(v).replace('.',','));
-      var inp=document.querySelector('#bultos input[data-b="'+i+'"][data-k="'+ks[q]+'"]');if(inp)inp.value=F.bm[i][ks[q]];});
-    calc();toast('Bulto '+(i+1)+': '+tx.join(' · ')+' cm',3200);};
-  r.onerror=function(ev){fin();var e=ev&&ev.error;toast(e==='not-allowed'||e==='service-not-allowed'?'No hay permiso para el micrófono. Actívalo en Ajustes del iPhone > Safari, o usa el micrófono del teclado.':e==='no-speech'?'No he oído nada. Vuelve a pulsar y habla.':e==='network'?'Hace falta conexión a internet para dictar.':'No se pudo dictar ('+(e||'error')+').',4500);};
-  r.onend=fin;
-  try{r.start();btn.classList.add('on');toast('Escuchando… di ancho por largo por alto',2500);}catch(x){fin();toast('No se pudo iniciar el micrófono.',3000);}
+  if(REC){var mismo=RECB===i;try{REC.stop();}catch(x){}REC=null;clearTimeout(RECT);Array.prototype.forEach.call(document.querySelectorAll('.mic.on'),function(b){b.classList.remove('on');});if(mismo)return;}
+  var r=new SR(),ks=['a','l','h'],ns=['Ancho','Largo','Alto'],pon=false,oido='';
+  r.lang='es-ES';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;REC=r;RECB=i;
+  var fin=function(){clearTimeout(RECT);if(REC===r)REC=null;btn.classList.remove('on');};
+  var rellenar=function(med){var tx=[];med.forEach(function(v,q){if(v===null)return;var sv=String(v).replace('.',',');F.bm[i][ks[q]]=sv;tx.push(ns[q]+' '+sv);
+    var inp=document.querySelector('#bultos input[data-b="'+i+'"][data-k="'+ks[q]+'"]');if(inp)inp.value=sv;});calc();return tx;};
+  r.onresult=function(ev){var t='';for(var k=0;k<ev.results.length;k++)t+=' '+ev.results[k][0].transcript;oido=t.replace(/^\s+/,'');
+    var med=entenderMedidas(oido);
+    if(!med){toast('Oigo: «'+oido+'»',6000);return;}
+    pon=true;var tx=rellenar(med);toast('Oigo: «'+oido+'»  →  '+tx.join(' · '),6000);
+    clearTimeout(RECT);if(med[0]!==null&&med[1]!==null&&med[2]!==null)RECT=setTimeout(function(){try{r.stop();}catch(x){}},1400);};
+  r.onerror=function(ev){var e=ev&&ev.error;fin();if(e==='aborted')return;toast(e==='not-allowed'||e==='service-not-allowed'?'No hay permiso para el micrófono. Actívalo en Ajustes del iPhone > Safari, o usa el micrófono del teclado.':e==='no-speech'?'No he oído nada. Vuelve a pulsar y habla.':e==='network'?'Hace falta conexión a internet para dictar.':'No se pudo dictar ('+(e||'error')+').',4500);};
+  r.onend=function(){fin();if(!pon)toast(oido?'No te he entendido: «'+oido+'». Di por ejemplo: 80 por 120 por 200':'No he oído nada. Vuelve a pulsar y habla.',4500);else{var l=document.querySelector('#bultos input[data-b="'+i+'"][data-k="l"]');}};
+  try{r.start();btn.classList.add('on');toast('Escuchando… di ancho por largo por alto',2500);setTimeout(function(){if(REC===r){try{r.stop();}catch(x){}}},20000);}catch(x){fin();toast('No se pudo iniciar el micrófono.',3000);}
 }
 $('#bultos').addEventListener('click',function(e){var m=e.target.closest('.mic');if(!m)return;e.preventDefault();dictar(+m.dataset.b,m);});
 $('#bultos').addEventListener('click',function(e){var b=e.target.closest('.cp');if(!b)return;var i=+b.dataset.b;F.bm[i]=nuevoBulto(F.bm[i-1]);renderBultos();calc();});
@@ -1158,7 +1164,7 @@ $('#bVaciarRLista').onclick=function(){confirmar('Vaciar lista','Se borrarán la
 $('#bRecuperarRot').onclick=function(){confirmar('Recuperar roturas y averías','Se añadirán a la lista actual las '+S.rotUltimo.lista.length+' averías de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.rot=S.rotUltimo.lista.concat(S.rot);S.rotUltimo=null;guardar();renderRLista();$('#vAjustes').classList.add('hidden');toast('Recuperadas');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-20-33';
+var BUILD='2026-12-20-34';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
