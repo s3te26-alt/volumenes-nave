@@ -588,11 +588,38 @@ function extractWords(d){
   if(!w||!w.length){w=[];(d.blocks||[]).forEach(function(b){(b.paragraphs||[]).forEach(function(p){(p.lines||[]).forEach(function(l){(l.words||[]).forEach(function(x){w.push(x);});});});});}
   return w.filter(function(x){return x&&x.text&&x.text.trim()&&x.bbox;}).map(function(x){return {t:x.text.trim(),c:x.confidence||0,x0:x.bbox.x0,y0:x.bbox.y0,x1:x.bbox.x1,y1:x.bbox.y1};});
 }
+function zxingBarcodes(canvas){
+  var p=window.ZXing?Promise.resolve():loadScript('lib/zxing.min.js');
+  return p.then(function(){
+    var Z=window.ZXing,out=[],seen={};
+    var hints=new Map();hints.set(Z.DecodeHintType.TRY_HARDER,true);
+    hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.ITF,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.CODE_93,Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.CODABAR]);
+    var reader=new Z.MultiFormatReader();reader.setHints(hints);
+    var done=function(){return out.some(function(o){return o.n>=3&&/^\d{18,}$/.test(o.t);});};
+    var bands=[[0,1],[0.5,1],[0,0.5],[0.25,0.75]];
+    [0.65,0.5,0.4,0.3,1,0.22].forEach(function(sc){
+      bands.forEach(function(bd){
+        if(done())return;
+        var sy=Math.round(canvas.height*bd[0]),sh=Math.round(canvas.height*(bd[1]-bd[0]));
+        var c=document.createElement('canvas');c.width=Math.max(60,Math.round(canvas.width*sc));c.height=Math.max(60,Math.round(sh*sc));
+        c.getContext('2d').drawImage(canvas,0,sy,canvas.width,sh,0,0,c.width,c.height);
+        var lum=new Z.HTMLCanvasElementLuminanceSource(c);
+        [Z.HybridBinarizer,Z.GlobalHistogramBinarizer].forEach(function(B){
+          try{var r=reader.decode(new Z.BinaryBitmap(new B(lum))),t=String(r.getText()||'');
+            if(t&&seen[t]){seen[t].n++;}
+            else if(t){var pts=r.getResultPoints()||[],xs=pts.map(function(q){return q.getX()/sc;}),ys=pts.map(function(q){return q.getY()/sc+sy;});
+              var x0=xs.length?Math.min.apply(null,xs):0,x1=xs.length?Math.max.apply(null,xs):canvas.width,y0=ys.length?Math.min.apply(null,ys)-canvas.height*0.04:0,y1=ys.length?Math.max.apply(null,ys)+canvas.height*0.04:canvas.height;
+              seen[t]={n:1};var ob={t:t,n:1,x0:x0,y0:Math.max(0,y0),x1:x1,y1:Math.min(canvas.height,y1),bc:true};seen[t]=ob;out.push(ob);}}catch(e){}
+        });
+      });
+    });
+    return out;
+  }).catch(function(){return [];});
+}
 function barcodes(canvas){
-  try{
-    if(!('BarcodeDetector' in window))return Promise.resolve([]);
-    return new BarcodeDetector().detect(canvas).then(function(r){return r.map(function(b){return {t:String(b.rawValue||''),x0:b.boundingBox.x,y0:b.boundingBox.y,x1:b.boundingBox.x+b.boundingBox.width,y1:b.boundingBox.y+b.boundingBox.height,bc:true};}).filter(function(b){return b.t;});}).catch(function(){return [];});
-  }catch(e){return Promise.resolve([]);}
+  var nat=Promise.resolve([]);
+  try{if('BarcodeDetector' in window)nat=new BarcodeDetector().detect(canvas).then(function(r){return r.map(function(b){return {t:String(b.rawValue||''),x0:b.boundingBox.x,y0:b.boundingBox.y,x1:b.boundingBox.x+b.boundingBox.width,y1:b.boundingBox.y+b.boundingBox.height,bc:true};}).filter(function(b){return b.t;});}).catch(function(){return [];});}catch(e){}
+  return nat.then(function(r){return r.length?r:zxingBarcodes(canvas);});
 }
 
 /* ---------- análisis de etiqueta y aprendizaje ---------- */
@@ -665,6 +692,7 @@ function evaluar(an){
 function aprender(numero){
   if(!F.ocr)return;
   var an=F.ocr.an,n=norm(numero);if(n.length<4)return;
+  if(an&&an.bcs&&n.length>=8){for(var q=0;q<an.bcs.length;q++){var dd=String(an.bcs[q].t).replace(/\D/g,''),ix=dd.indexOf(n);if(ix>=0){cfg.bcLen=n.length;cfg.bcOff=ix;jset('vol_cfg',cfg);break;}}}
   function ok(t){var a=norm(t);if(a===n)return true;if(a.length===n.length){var d=0;for(var i=0;i<a.length;i++)if(a[i]!==n[i])d++;return d<=2;}return false;}
   var m=null;
   if(F.sel&&ok(F.sel.text))m=F.sel;else if(an)m=an.cands.filter(function(c){return ok(c.text);})[0]||null;
@@ -681,6 +709,17 @@ function aprender(numero){
 }
 
 /* ---------- flujo de la etiqueta ---------- */
+function bcCand(an){
+  var off=cfg.bcOff||0,len=cfg.bcLen||12,best=null;
+  (an.bcs||[]).slice().sort(function(a,b){return (String(b.t).length-String(a.t).length)||((b.n||1)-(a.n||1));}).forEach(function(b){
+    if(!/^\d+$/.test(String(b.t)))return;var d=String(b.t);if(d.length<off+len+6||len<6)return;
+    var t=d.substr(off,len),m=null;
+    an.cands.forEach(function(c){var a=norm(c.text);if(!m&&a===t)m=c;});
+    if(!m){m=crearCand(an,t,b.x0,b.y0,b.x1,b.y1);m.bc=true;an.cands.push(m);}
+    m.bc=true;m.fromBc=true;m.sc=99;if(!best)best=m;
+  });
+  return best;
+}
 function usarCand(c){$(ID.num).value=c.text;F.sel=c;}
 function procesarEtiqueta(file){
   var mine=F;
@@ -693,9 +732,9 @@ function procesarEtiqueta(file){
     setEstado('ld','Leyendo etiqueta… 0%');
     return Promise.all([ocr(img.canvas,function(p){if(F===mine)setEstado('ld','Leyendo etiqueta… '+Math.round(p*100)+'%');}),barcodes(img.canvas)]).then(function(r){
       if(F!==mine)return;
-      var an=analizar(r[0],r[1],img.w,img.h);F.ocr.an=an;evaluar(an);
+      var an=analizar(r[0],r[1],img.w,img.h);F.ocr.an=an;an.bcs=r[1];evaluar(an);var bcc=bcCand(an);if(bcc){an.ord=[bcc].concat(an.ord.filter(function(x){return x!==bcc;}));an.auto=bcc;}
       $(ID.chips).innerHTML=an.ord.slice(0,5).map(function(x,i){return '<button class="chip" data-i="'+i+'">'+esc(x.text)+'</button>';}).join('');
-      if(an.auto){usarCand(an.auto);setEstado('ok','Número reconocido automáticamente. Compruébalo.');}
+      if(an.auto){usarCand(an.auto);setEstado('ok',an.auto.fromBc?'Número leído del código de barras. Compruébalo.':'Número reconocido automáticamente. Compruébalo.');}
       else{setEstado('wa',an.ord.length?'No estoy seguro de cuál es el nº de expedición. Toca el número en la foto.':'No he encontrado ningún número. Tócalo en la foto o escríbelo.');abrirPicker();}
     }).catch(function(err){
       if(F!==mine)return;
@@ -1425,7 +1464,7 @@ $('#bVaciarPLista').onclick=function(){confirmar('Vaciar lista','Se borrarán lo
 $('#bRecuperarPal').onclick=function(){confirmar('Recuperar palets y bultos','Se añadirán a la lista actual los '+S.palUltimo.lista.length+' registros de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.pal=S.palUltimo.lista.concat(S.pal);S.palUltimo=null;guardar();renderPLista();$('#vAjustes').classList.add('hidden');toast('Recuperados');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-21-60';
+var BUILD='2026-12-21-62';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
