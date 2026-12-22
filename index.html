@@ -449,7 +449,7 @@ function confirmar(t,msg,ok,danger){return dlg(t,'<p>'+esc(msg)+'</p>',[{t:'Canc
 function carga(on,txt){$('#carga').classList.toggle('hidden',!on);if(txt)$('#cargaTxt').textContent=txt;}
 var VIEW='vHome',VISTAS=['vHome','vLista','vForm','vRLista','vRForm','vPLista','vPForm'],BARRAS={vLista:'barLista',vForm:'barForm',vRLista:'barRLista',vRForm:'barRForm',vPLista:'barPLista',vPForm:'barPForm'};
 var TITULOS={vHome:'Aplicación de almacén',vLista:'Mediciones y volúmenes',vForm:'Mediciones y volúmenes',vRLista:'Roturas y averías',vRForm:'Roturas y averías',vPLista:'Palets y bultos mal colocados',vPForm:'Palets y bultos mal colocados'};
-function ver(v){if(v!=='vForm'&&v!=='vRForm'&&v!=='vPForm'&&typeof cerrarMic==='function')cerrarMic();
+function ver(v){if(typeof cerrarMic==='function'){if(v==='vHome')cerrarMic();else finTarget();} /* el micrófono sigue abierto mientras se trabaja: iOS no deja reabrirlo */
   VIEW=v;
   var MOD={vLista:'m',vForm:'m',vRLista:'r',vRForm:'r',vPLista:'p',vPForm:'p'}[v]||'',TC={m:'#0f3d6e',r:'#b3261e',p:'#4527a0'}[MOD]||'#0f3d6e';
   if(MOD)document.body.setAttribute('data-mod',MOD);else document.body.removeAttribute('data-mod');
@@ -1272,7 +1272,9 @@ function entenderMedidas(txt){
 var MS=null,TG=null,RECT=null,MIDLE=null;
 function uiMic(on,btn){Array.prototype.forEach.call(document.querySelectorAll('.mic'),function(b){var t=b.querySelector('.mt');if(b===btn&&on){b.classList.add('on');if(t)t.textContent='Parar';}else{b.classList.remove('on');if(t)t.textContent='Dictar';}});}
 function finTarget(){clearTimeout(RECT);TG=null;uiMic(false);}
-function cerrarMic(){clearTimeout(MIDLE);finTarget();var m=MS;MS=null;if(m){m.viva=false;m.pend=false;m.cerrando=true;try{m.rec.abort();}catch(x){m.cerrando=false;}}}
+function cerrarMic(){clearTimeout(MIDLE);finTarget();var m=MS;MS=null;if(m){m.viva=false;m.pend=false;m.cerrando=true;try{m.rec.stop();}catch(x){try{m.rec.abort();}catch(y){}m.cerrando=false;}
+    /* si el navegador no avisa de que ha cerrado, no dejes la sesión bloqueada */
+    setTimeout(function(){if(m.cerrando&&MS!==m){m.cerrando=false;m.pend=false;if(SING===m)SING=null;}},1500);}}
 var SING=null;
 /* iOS solo deja una instancia de reconocimiento por página: se crea UNA vez y se reutiliza (start() otra vez) al volver a abrir una expedición. */
 function nuevaSesion(){
@@ -1298,11 +1300,32 @@ function nuevaSesion(){
   r.onend=function(){M.cerrando=false;if(M.pend){M.pend=false;M.viva=true;M.full='';M.ev=false;try{M.rec.start();}catch(x){}return;}if(!M.viva)return;var T=TG;M.viva=false;if(MS===M)MS=null;clearTimeout(MIDLE);finTarget();
     if(T&&!T.pon)toast('El micrófono se ha cerrado. Pulsa Dictar otra vez.',3500);};
   return M;}
-function abrirSesion(){
+function abrirSesion(reint){
   if(MS)return true;var M=nuevaSesion();MS=M;
   if(M.cerrando){M.pend=true;return true;}
-  try{M.rec.start();}catch(x){MS=null;toast('No se pudo iniciar el micrófono ('+((x&&x.name)||'error')+'). Pulsa otra vez.',4000);return false;}
-  setTimeout(function(){if(MS===M&&!M.ev&&TG)toast('El micrófono no responde. Cierra la app del todo y ábrela de nuevo.',5000);},5000);return true;}
+  try{M.rec.start();}catch(x){
+    /* instancia en mal estado: crea otra nueva */
+    if(!reint){MS=null;try{M.rec.abort();}catch(y){}SING=null;return abrirSesion(true);}
+    MS=null;toast('No se pudo iniciar el micrófono ('+((x&&x.name)||'error')+'). Pulsa otra vez.',4000);return false;}
+  setTimeout(function(){
+    if(MS!==M||M.ev||!TG)return;
+    if(!reint){ /* no ha respondido: descarta la instancia y vuelve a intentarlo con una nueva */
+      var T=TG;M.viva=false;M.pend=false;try{M.rec.abort();}catch(y){}MS=null;if(SING===M)SING=null;
+      if(abrirSesion(true)){TG=T;toast('Reiniciando el micrófono… habla ahora',2500);}
+    }
+  },2500);
+  setTimeout(function(){if(MS===M&&!M.ev&&TG)micBloqueado();},6000);return true;}
+function guardarBorrador(){if(!F||ID!==MED)return false;jset('vol_draft',{ts:Date.now(),id:F.id,numero:$('#fNum').value,nota:$('#fNota').value,bm:F.bm,esp:F.espManual?$('#fEsp').checked:null});return true;}
+function micBloqueado(){
+  if(VIEW==='vForm'&&F){dlg('El micrófono se ha bloqueado','<p>El iPhone no deja volver a abrir el micrófono. Reiniciando la app se arregla y vuelves a esta misma expedición con lo que ya has puesto.</p>',[{t:'Ahora no',v:false,cls:'ghost'},{t:'Reiniciar y continuar',v:true,cls:'pri'}]).then(function(ok){if(ok&&guardarBorrador())location.reload();});}
+  else toast('El micrófono no responde. Cierra la app del todo y ábrela de nuevo.',5000);}
+function restaurarBorrador(){
+  var d=jget('vol_draft',null);if(!d)return;try{localStorage.removeItem('vol_draft');}catch(e){}
+  if(Date.now()-d.ts>180000)return;
+  var rec=d.id?S.lista.filter(function(x){return x.id===d.id;})[0]:null;if(d.id&&!rec)return;
+  abrirForm(rec||null);F.bm=d.bm;$('#fNum').value=d.numero||'';$('#fNota').value=d.nota||'';
+  if(d.esp!==null){F.espManual=true;$('#fEsp').checked=!!d.esp;}
+  renderBultos();calc();toast('Has vuelto a la expedición. Pulsa Dictar otra vez.',4500);}
 function textoDictado(t){return t.replace(/\s*\bpunto y aparte\b\s*/gi,'.\n').replace(/\s*\bpunto\b/gi,'.').replace(/\s*\bcoma\b/gi,',').replace(/\s*\bnueva línea\b\s*/gi,'\n').replace(/\s+([.,])/g,'$1').replace(/(\.[ \n]+)([a-záéíóúñ])/g,function(m,a,b){return a+b.toUpperCase();});}
 function dictarNota(el,btn){
   if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){toast('Este navegador no permite dictado dentro de la app. Usa el micrófono del teclado del iPhone.',4500);return;}
@@ -1310,7 +1333,7 @@ function dictarNota(el,btn){
   finTarget();clearTimeout(MIDLE);
   if(!abrirSesion())return;
   TG={nota:el,pre:el.value.replace(/\s+$/,''),base:MS.full,pon:false,oido:''};uiMic(true,btn);toast('Escuchando… habla y pulsa Parar al terminar',3000);
-  MIDLE=setTimeout(cerrarMic,90000);}
+  MIDLE=setTimeout(cerrarMic,600000);}
 function dictar(i,btn){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){toast('Este navegador no permite dictado dentro de la app. Usa el micrófono del teclado del iPhone.',4500);return;}
@@ -1319,7 +1342,7 @@ function dictar(i,btn){
   ['a','l','h'].forEach(function(k){F.bm[i][k]='';var inp=document.querySelector('#bultos input[data-b="'+i+'"][data-k="'+k+'"]');if(inp)inp.value='';});calc();
   if(!abrirSesion())return;
   TG={i:i,base:MS.full,pon:false,oido:''};uiMic(true,btn);toast('Escuchando… di ancho por largo por alto',2500);
-  MIDLE=setTimeout(cerrarMic,90000);
+  MIDLE=setTimeout(cerrarMic,600000);
 }
 document.addEventListener('click',function(e){var m=e.target.closest('.micn');if(!m)return;e.preventDefault();dictarNota($('#'+m.dataset.t),m);});
 $('#bultos').addEventListener('click',function(e){var m=e.target.closest('.mic');if(!m||m.classList.contains('micn'))return;e.preventDefault();dictar(+m.dataset.b,m);});
@@ -1568,7 +1591,7 @@ $('#bVaciarPLista').onclick=function(){confirmar('Vaciar lista','Se borrarán lo
 $('#bRecuperarPal').onclick=function(){confirmar('Recuperar palets y bultos','Se añadirán a la lista actual los '+S.palUltimo.lista.length+' registros de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.pal=S.palUltimo.lista.concat(S.pal);S.palUltimo=null;guardar();renderPLista();$('#vAjustes').classList.add('hidden');toast('Recuperados');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-22-64';
+var BUILD='2026-12-22-66';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
@@ -1596,7 +1619,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&['v
 
 /* ---------- arranque ---------- */
 DB.open().then(function(){return DB.get('estado');}).then(function(e){if(e&&Array.isArray(e.lista)){S=e;S.rot=S.rot||[];S.pal=S.pal||[];mig(S.lista);if(S.ultimo)mig(S.ultimo.lista);}}).catch(function(){toast('Aviso: sin almacenamiento local, los datos se perderán al cerrar',5000);}).then(function(){
-  nuevoDia();iconos();renderLista();renderRLista();renderPLista();ver('vHome');buscarVersion();try{var vi=$('#verInfo');if(vi)vi.textContent='Versión '+BUILD;}catch(e){}
+  nuevoDia();iconos();renderLista();renderRLista();renderPLista();ver('vHome');try{restaurarBorrador();}catch(e){}buscarVersion();try{var vi=$('#verInfo');if(vi)vi.textContent='Versión '+BUILD;}catch(e){}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 });
 })();
