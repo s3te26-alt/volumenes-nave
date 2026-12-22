@@ -39,7 +39,10 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-sy
 .hb.m{background:linear-gradient(135deg,#0f3d6e 0%,#1e6bb8 100%)}
 .hb.p{background:linear-gradient(135deg,#4527a0 0%,#8e44ec 100%);box-shadow:0 8px 20px rgba(69,39,160,.3)}
 .hb.r{background:linear-gradient(135deg,#b3261e 0%,#ff7a18 100%);box-shadow:0 8px 20px rgba(179,38,30,.28)}
+.hb.t{background:linear-gradient(135deg,#00695c 0%,#26a69a 100%);box-shadow:0 8px 20px rgba(0,105,92,.3)}
 .hb:active{transform:scale(.98)}
+.trn .nota b{color:#00695c}
+.sbox{display:flex;gap:8px;margin-top:10px}.sbox div{flex:1;background:#e6f4f1;border-radius:12px;padding:10px 6px;text-align:center;font-size:12px;color:#33524d}.sbox b{display:block;font-size:22px;color:#00695c}
 .hb .bi{width:76px;height:76px;border-radius:22px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}
 .hb .bi svg{width:44px;height:44px;stroke-width:1.7}
 .hb b{display:block;font-size:23px;line-height:1.15}
@@ -49,7 +52,7 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-sy
 .mini{display:flex;gap:6px;margin-top:8px;align-items:center}.mini img{width:56px;height:56px;object-fit:cover;border-radius:8px}.mini span{color:var(--mut);font-weight:700}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 header.top{position:fixed;top:0;left:0;right:0;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0 16px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:space-between;z-index:20}
-body[data-mod=m] header.top{background:linear-gradient(135deg,#0f3d6e 0%,#1e6bb8 100%)}body[data-mod=r] header.top{background:linear-gradient(135deg,#b3261e 0%,#ff7a18 100%)}body[data-mod=p] header.top{background:linear-gradient(135deg,#4527a0 0%,#8e44ec 100%)}
+body[data-mod=m] header.top{background:linear-gradient(135deg,#0f3d6e 0%,#1e6bb8 100%)}body[data-mod=r] header.top{background:linear-gradient(135deg,#b3261e 0%,#ff7a18 100%)}body[data-mod=t] header.top{background:linear-gradient(135deg,#00695c 0%,#26a69a 100%)}body[data-mod=p] header.top{background:linear-gradient(135deg,#4527a0 0%,#8e44ec 100%)}
 header.top .ttl{font-weight:700;font-size:18px;display:flex;flex-direction:column;line-height:1.15}
 header.top small{font-weight:400;font-size:12.5px;opacity:.85}
 #bAjustes svg{width:32px;height:32px;animation:giro 7s linear infinite;transform-origin:50% 50%}#bAjustes:active svg{animation-duration:.9s}@keyframes giro{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#bAjustes svg{animation:none}}
@@ -177,7 +180,42 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
       <button class="hb m" id="hMed"><svg class="fondo" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="0.8" y="7.5" width="22.4" height="9" rx="1.6"/><path d="M4.5 7.5v3.6M8 7.5v2.3M11.5 7.5v3.6M15 7.5v2.3M18.5 7.5v3.6"/></g></svg><span class="bi"><svg viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="0.8" y="7.5" width="22.4" height="9" rx="1.6"/><path d="M4.5 7.5v3.6M8 7.5v2.3M11.5 7.5v3.6M15 7.5v2.3M18.5 7.5v3.6"/></g></svg></span><div><b>Mediciones y volúmenes</b><span class="d">Medir los bultos y calcular los m³</span><em id="hMedN"></em></div></button>
       <button class="hb r" id="hRot"><svg class="fondo" viewBox="0 0 24 24"><path d="M3 6.5H12L10.5 10.5 13 13.5 11 16.5 11.5 20.5H3z"/><path d="M14.5 7 13.2 10.7 15.8 13.7 13.8 16.8 14.3 21H21V7z"/><path d="M11 2.5l.6 1.8M15.5 2.8l-.8 1.7M19 3.5l-1 1.3"/></svg><span class="bi"><svg viewBox="0 0 24 24"><path d="M3 6.5H12L10.5 10.5 13 13.5 11 16.5 11.5 20.5H3z"/><path d="M14.5 7 13.2 10.7 15.8 13.7 13.8 16.8 14.3 21H21V7z"/><path d="M11 2.5l.6 1.8M15.5 2.8l-.8 1.7M19 3.5l-1 1.3"/></svg></span><div><b>Roturas y averías</b><span class="d">Fotografiar los daños de la mercancía</span><em id="hRotN"></em></div></button>
       <button class="hb p" id="hPal"><svg class="fondo" viewBox="0 0 24 24"><path d="M2 19.5h20v2.5H2z"/><path d="M4 19.5v-2h4v2M10 19.5v-2h4v2M16 19.5v-2h4v2"/><rect x="3.5" y="7" width="13" height="10.5" rx="1.2"/><path d="M3.5 10.5h13M8.5 7v3.5M11.5 7v3.5"/><circle cx="17.5" cy="6.5" r="5.2" fill="#e5231b" stroke="#fff" stroke-width="1.6"/><path d="M15.4 4.4l4.2 4.2M19.6 4.4l-4.2 4.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span class="bi"><svg viewBox="0 0 24 24"><path d="M2 19.5h20v2.5H2z"/><path d="M4 19.5v-2h4v2M10 19.5v-2h4v2M16 19.5v-2h4v2"/><rect x="3.5" y="7" width="13" height="10.5" rx="1.2"/><path d="M3.5 10.5h13M8.5 7v3.5M11.5 7v3.5"/><circle cx="17.5" cy="6.5" r="5.2" fill="#e5231b" stroke="#fff" stroke-width="1.6"/><path d="M15.4 4.4l4.2 4.2M19.6 4.4l-4.2 4.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><div><b>Palets y bultos mal colocados</b><span class="d">Fotografiar mercancía fuera de su zona</span><em id="hPalN"></em></div></button>
+      <button class="hb t" id="hTrn"><svg class="fondo" viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="10" rx="1.5"/><path d="M6 8h7M6 11h4"/><circle cx="17" cy="16" r="4"/><path d="M20 19l2.5 2.5"/></svg><span class="bi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="10" rx="1.5"/><path d="M6 8h7M6 11h4"/><circle cx="17" cy="16" r="4"/><path d="M20 19l2.5 2.5"/></svg></span><div><b>Entrenamiento</b><span class="d">Enseña a la app a leer etiquetas y localidades</span><em id="hTrnN"></em></div></button>
     </div>
+  </section>
+
+  <!-- ENTRENAMIENTO -->
+  <section id="vTrain" class="hidden trn">
+    <div class="card">
+      <h3>Entrenamiento de etiquetas</h3>
+      <div class="nota">Haz fotos de etiquetas (o elige varias de la galería). La app intenta leer el número de expedición y la localidad. Si se equivoca, <b>dile cuál es</b> y aprende. Después vuelve a leer la misma foto para comprobar si ya la reconoce.</div>
+      <div class="sbox"><div><b id="tsN">0</b>etiquetas enseñadas</div><div><b id="tsOk">0%</b>acierto antes de enseñar</div><div><b id="tsT">0</b>tipos de etiqueta</div></div>
+      <div class="nota" id="tsLoc" style="margin-top:8px"></div>
+      <button class="btn pri big" id="tFoto" style="margin-top:12px"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="10" rx="1.5"/><path d="M6 8h7M6 11h4"/><circle cx="17" cy="16" r="4"/><path d="M20 19l2.5 2.5"/></svg>Fotografiar etiqueta</button>
+      <button class="btn sec" id="tGal" style="margin-top:8px;width:100%">Elegir varias de la galería</button>
+    </div>
+    <div class="card hidden" id="tCard">
+      <h3 id="tCola">Etiqueta</h3>
+      <div class="estado hidden" id="tEst"></div>
+      <div class="etq" id="tRow">
+        <img id="tThumb" alt="Etiqueta">
+        <div style="flex:1"><div class="chips" id="tChips" style="margin-top:0"></div>
+          <button class="btn sec sm" id="tPicker" style="margin-top:8px;width:100%">Rodear el número con el dedo</button>
+          <button class="btn ghost sm" id="tGirar" style="margin-top:6px;width:100%">Girar la foto</button></div>
+      </div>
+      <input type="checkbox" id="tAdj" class="hidden">
+      <label class="l">Número de expedición correcto</label>
+      <input type="text" id="tNum" inputmode="numeric" autocomplete="off" placeholder="Escríbelo o rodéalo en la foto">
+      <label class="l">Localidad de destino (si aparece en la etiqueta)</label>
+      <select id="tLoc"></select>
+      <div class="estado hidden" id="tLocEst"></div>
+      <div class="estado hidden" id="tRes"></div>
+      <button class="btn pri big" id="tAprender" style="margin-top:14px">Enseñar a la app</button>
+      <button class="btn ghost" id="tSaltar" style="margin-top:6px;width:100%">Saltar esta etiqueta</button>
+    </div>
+    <div class="card"><button class="btn sec sm" id="tOlvidar" style="width:100%">Borrar todo lo aprendido</button></div>
+    <input type="file" id="inTFoto" accept="image/*" capture="environment" class="hidden">
+    <input type="file" id="inTGal" accept="image/*" multiple class="hidden">
   </section>
 
   <!-- LISTA -->
@@ -447,11 +485,11 @@ function toast(m,ms){var t=$('#toast');t.textContent=m;t.classList.remove('hidde
 function dlg(titulo,cuerpo,botones){return new Promise(function(res){var m=$('#modal');$('#mTit').textContent=titulo;$('#mBody').innerHTML=cuerpo;var bx=$('#mBtns');bx.innerHTML='';botones.forEach(function(b){var el=document.createElement('button');el.className='btn '+(b.cls||'sec');el.textContent=b.t;el.onclick=function(){m.classList.add('hidden');res(b.v);};bx.appendChild(el);});m.classList.remove('hidden');});}
 function confirmar(t,msg,ok,danger){return dlg(t,'<p>'+esc(msg)+'</p>',[{t:'Cancelar',v:false,cls:'ghost'},{t:ok||'Aceptar',v:true,cls:danger?'dng':'pri'}]);}
 function carga(on,txt){$('#carga').classList.toggle('hidden',!on);if(txt)$('#cargaTxt').textContent=txt;}
-var VIEW='vHome',VISTAS=['vHome','vLista','vForm','vRLista','vRForm','vPLista','vPForm'],BARRAS={vLista:'barLista',vForm:'barForm',vRLista:'barRLista',vRForm:'barRForm',vPLista:'barPLista',vPForm:'barPForm'};
-var TITULOS={vHome:'Aplicación de almacén',vLista:'Mediciones y volúmenes',vForm:'Mediciones y volúmenes',vRLista:'Roturas y averías',vRForm:'Roturas y averías',vPLista:'Palets y bultos mal colocados',vPForm:'Palets y bultos mal colocados'};
+var VIEW='vHome',VISTAS=['vHome','vTrain','vLista','vForm','vRLista','vRForm','vPLista','vPForm'],BARRAS={vLista:'barLista',vForm:'barForm',vRLista:'barRLista',vRForm:'barRForm',vPLista:'barPLista',vPForm:'barPForm'};
+var TITULOS={vHome:'Aplicación de almacén',vLista:'Mediciones y volúmenes',vForm:'Mediciones y volúmenes',vRLista:'Roturas y averías',vRForm:'Roturas y averías',vPLista:'Palets y bultos mal colocados',vPForm:'Palets y bultos mal colocados',vTrain:'Entrenamiento'};
 function ver(v){if(typeof cerrarMic==='function'){if(v==='vHome')cerrarMic();else finTarget();} /* el micrófono sigue abierto mientras se trabaja: iOS no deja reabrirlo */
   VIEW=v;
-  var MOD={vLista:'m',vForm:'m',vRLista:'r',vRForm:'r',vPLista:'p',vPForm:'p'}[v]||'',TC={m:'#0f3d6e',r:'#b3261e',p:'#4527a0'}[MOD]||'#0f3d6e';
+  var MOD={vLista:'m',vForm:'m',vRLista:'r',vRForm:'r',vPLista:'p',vPForm:'p',vTrain:'t'}[v]||'',TC={m:'#0f3d6e',r:'#b3261e',p:'#4527a0',t:'#00695c'}[MOD]||'#0f3d6e';
   if(MOD)document.body.setAttribute('data-mod',MOD);else document.body.removeAttribute('data-mod');
   var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',TC);
   VISTAS.forEach(function(id){$('#'+id).classList.toggle('hidden',id!==v);});
@@ -756,7 +794,7 @@ function leerEtiqueta(mine,canvas,reabrir){
     setEstado('ld','Leyendo etiqueta… 0%');
     return ocr(canvas,function(p){if(F===mine)setEstado('ld','Leyendo etiqueta… '+Math.round(p*100)+'%');}).then(function(w){
       if(F!==mine)return;
-      var an=analizar(w,r.b,W,H);F.ocr.an=an;an.bcs=r.b;evaluar(an);var bcc=bcCand(an);if(bcc){an.ord=[bcc].concat(an.ord.filter(function(x){return x!==bcc;}));an.auto=bcc;}
+      var an=analizar(w,r.b,W,H);F.ocr.an=an;F.ocr.words=w;an.bcs=r.b;evaluar(an);var bcc=bcCand(an);if(bcc){an.ord=[bcc].concat(an.ord.filter(function(x){return x!==bcc;}));an.auto=bcc;}
       $(ID.chips).innerHTML=an.ord.slice(0,5).map(function(x,i){return '<button class="chip" data-i="'+i+'">'+esc(x.text)+'</button>';}).join('');
       if(an.auto){usarCand(an.auto);setEstado('ok',an.auto.fromBc?'Número leído del código de barras. Compruébalo.':'Número reconocido automáticamente. Compruébalo.');if(reabrir)abrirPicker();}
       else{setEstado('wa',an.ord.length?'No estoy seguro de cuál es el nº de expedición. Toca el número en la foto.':'No he encontrado ningún número. Tócalo en la foto o escríbelo.');abrirPicker();}
@@ -1434,11 +1472,13 @@ function locKey(n){var m=n.match(/^(.+) \((El|La|Los|Las)\)$/);return nk(m?m[1]:
 /* Detecta la localidad de destino a partir del texto de la etiqueta (nombre o código postal) */
 function detectarLoc(words){
   var txt=words.map(function(w){return w.t;}).join(' '),cps=txt.match(/(?:^|\D)(45\d{3})(?!\d)/g)||[],A=[],B=[],toks=[];
-  cps.forEach(function(c){c=c.replace(/\D/g,'');var v=CPMAP[c];if(!v)return;(Array.isArray(v)?v:[v]).forEach(function(n){if(A.indexOf(n)<0)A.push(n);});});
+  cps.forEach(function(c){c=c.replace(/\D/g,'');var v=(cfg.locCp&&cfg.locCp[c])||CPMAP[c];if(!v)return;(Array.isArray(v)?v:[v]).forEach(function(n){if(A.indexOf(n)<0)A.push(n);});});
   words.forEach(function(w){nk(w.t).split(' ').forEach(function(x){if(x)toks.push(x);});});
   allLocs().forEach(function(n){var k=locKey(n).split(' '),L=k.length,len=k.join(' ').length,best=99;
     for(var i=0;i+L<=toks.length;i++){var pv=i?toks[i-1]:'';if(pv==='tdn'||pv==='dytrans'||pv==='dytran'||pv==='mercancias')continue;var j=toks.slice(i,i+L).join(' '),d=lev(j,k.join(' '));if(d<best)best=d;if(!best)break;}
     var tol=len>=11?2:len>=8?1:0;if(best<=tol&&B.indexOf(n)<0)B.push(n);});
+  /* alias aprendidos en el entrenamiento (cómo lee el OCR cada localidad) */
+  if(cfg.locAl){for(var L2=1;L2<=4;L2++)for(var i2=0;i2+L2<=toks.length;i2++){var a2=cfg.locAl[toks.slice(i2,i2+L2).join(' ')];if(a2&&B.indexOf(a2)<0)B.push(a2);}}
   var both=A.filter(function(n){return B.indexOf(n)>=0;});
   if(both.length===1)return {sel:both[0],src:'cp+nombre',alt:[]};
   if(A.length===1)return {sel:A[0],src:'cp',alt:B.filter(function(n){return n!==A[0];})};
@@ -1591,7 +1631,7 @@ $('#bVaciarPLista').onclick=function(){confirmar('Vaciar lista','Se borrarán lo
 $('#bRecuperarPal').onclick=function(){confirmar('Recuperar palets y bultos','Se añadirán a la lista actual los '+S.palUltimo.lista.length+' registros de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.pal=S.palUltimo.lista.concat(S.pal);S.palUltimo=null;guardar();renderPLista();$('#vAjustes').classList.add('hidden');toast('Recuperados');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-22-66';
+var BUILD='2026-12-22-67';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
@@ -1603,6 +1643,79 @@ function buscarVersion(){
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden)buscarVersion();});
 window.addEventListener('online',buscarVersion);
+
+
+/* ---------- ENTRENAMIENTO ---------- */
+var TRN={num:'#tNum',thumb:'#tThumb',row:'#tRow',adj:'#tAdj',chips:'#tChips',est:'#tEst'},TQ=[],TQN=0,TOK=null;
+function trnStats(){
+  var t=cfg.trn||{n:0,ok:0,loc:0,locOk:0};
+  $('#tsN').textContent=t.n;$('#tsOk').textContent=t.n?Math.round(100*t.ok/t.n)+'%':'—';$('#tsT').textContent=tpls.length;
+  var nl=Object.keys(cfg.locCp||{}).length+Object.keys(cfg.locAl||{}).length;
+  $('#tsLoc').textContent=t.loc?('Localidades enseñadas: '+t.loc+' ('+Math.round(100*t.locOk/t.loc)+'% de acierto). Reglas de localidad aprendidas: '+nl+'.'):'Aún no has enseñado ninguna localidad.';
+  var hn=$('#hTrnN');if(hn)hn.textContent=t.n?(t.n+' etiquetas enseñadas'):'';
+}
+function trnNuevaFoto(){ID=TRN;F={id:null,ts:null,fotos:[],ocr:null,sel:null,espManual:false,etiqFoto:null,bm:[]};}
+function trnLocSel(v){var h='<option value="">— No aparece / no sé —</option>'+allLocs().map(function(n){return '<option>'+esc(n)+'</option>';}).join('');$('#tLoc').innerHTML=h;$('#tLoc').value=v||'';}
+function trnLocEst(cls,txt){var e=$('#tLocEst');if(!cls){e.classList.add('hidden');return;}e.className='estado '+cls;e.textContent=txt;}
+function trnSiguiente(){
+  if(!TQ.length){$('#tCard').classList.add('hidden');return;}
+  var f=TQ.shift();TQN++;
+  $('#tCard').classList.remove('hidden');
+  $('#tCola').textContent='Etiqueta '+TQN+(TQ.length?' (quedan '+TQ.length+' más)':'');
+  $('#tNum').value='';$('#tRes').classList.add('hidden');trnLocSel('');trnLocEst(null);TOK=null;
+  $('#tAprender').disabled=true;
+  trnNuevaFoto();var mine=F;
+  procesarEtiqueta(f).then(function(){
+    if(F!==mine)return;$('#tAprender').disabled=false;
+    var o=mine.ocr;if(!o)return;
+    TOK={auto:o.an&&o.an.auto?o.an.auto.text:null};
+    if(o.words){var d=detectarLoc(o.words);TOK.loc=d.sel||null;
+      if(d.sel){trnLocSel(d.sel);trnLocEst('ok','Localidad detectada: '+d.sel+'. Si no es, cámbiala.');}
+      else if(d.alt&&d.alt.length){trnLocEst('wa','No estoy seguro de la localidad. Posibles: '+d.alt.join(', ')+'.');}
+      else trnLocEst('wa','No he visto ninguna localidad. Si aparece en la etiqueta, elígela.');}
+  });
+  window.scrollTo(0,0);
+}
+function aprenderLoc(loc,words){
+  if(!loc||!words)return;cfg.locCp=cfg.locCp||{};cfg.locAl=cfg.locAl||{};
+  words.forEach(function(w){var m=String(w.t).match(/(?:^|\D)(45\d{3})(?!\d)/);if(!m)return;var c=m[1],v=CPMAP[c],vs=v?(Array.isArray(v)?v:[v]):[];if(vs.length!==1||vs[0]!==loc)cfg.locCp[c]=loc;});
+  var k=locKey(loc),L=k.split(' ').length,toks=[];
+  words.forEach(function(w){nk(w.t).split(' ').forEach(function(x){if(x)toks.push(x);});});
+  for(var i=0;i+L<=toks.length;i++){var j=toks.slice(i,i+L).join(' '),d=lev(j,k);if(d>0&&d<=Math.max(2,Math.ceil(k.length*0.35)))cfg.locAl[j]=loc;}
+  var ks=Object.keys(cfg.locAl);if(ks.length>400)ks.slice(0,ks.length-400).forEach(function(x){delete cfg.locAl[x];});
+}
+function trnAprender(){
+  var num=$('#tNum').value.trim().replace(/\s+/g,''),loc=$('#tLoc').value;
+  if(num.length<4){toast('Escribe o rodea el número de expedición correcto');return;}
+  if(!F||!F.ocr){toast('Espera a que termine de leer la foto');return;}
+  var o=F.ocr,t=cfg.trn=cfg.trn||{n:0,ok:0,loc:0,locOk:0},acert=!!(TOK&&TOK.auto&&norm(TOK.auto)===norm(num));
+  t.n++;if(acert)t.ok++;
+  aprender(num);
+  var msg=[];
+  if(loc){t.loc++;if(TOK&&TOK.loc===loc)t.locOk++;aprenderLoc(loc,o.words);}
+  jset('vol_cfg',cfg);
+  /* comprobar: volver a leer la misma foto con lo aprendido */
+  var okNum=false,okLoc=null;
+  try{var an2=analizar(o.words,o.an.bcs||[],o.W,o.H);an2.bcs=o.an.bcs||[];evaluar(an2);var bc=bcCand(an2),au=bc||an2.auto;okNum=!!(au&&norm(au.text)===norm(num));}catch(e){}
+  if(loc&&o.words){okLoc=detectarLoc(o.words).sel===loc;}
+  msg.push(okNum?'✔ Número: ahora la reconoce sola.':'Número: guardado, pero aún no la reconoce sola; mejorará con más ejemplos de este tipo.');
+  if(loc)msg.push(okLoc?'✔ Localidad: ahora la reconoce.':'Localidad: guardada; mejorará con más ejemplos.');
+  trnStats();var r=$('#tRes');r.className='estado '+(okNum&&(okLoc!==false)?'ok':'wa');r.textContent=msg.join(' ');
+  $('#tAprender').disabled=true;
+  setTimeout(function(){if(VIEW==='vTrain')trnSiguiente();},TQ.length?1800:2600);
+  if(!TQ.length)setTimeout(function(){if(VIEW==='vTrain'&&$('#tAprender').disabled)$('#tCard').classList.add('hidden');},2600);
+}
+function trnEncolar(files){TQ=TQ.concat(files);if($('#tCard').classList.contains('hidden')||$('#tAprender').disabled&&!TOK){TQN=0;}trnSiguiente();}
+$('#hTrn').onclick=function(){ID=TRN;trnStats();trnLocSel('');ver('vTrain');};
+$('#tFoto').onclick=function(){$('#inTFoto').click();};
+$('#tGal').onclick=function(){$('#inTGal').click();};
+$('#inTFoto').onchange=function(e){var f=Array.prototype.slice.call(e.target.files);e.target.value='';if(f.length){TQN=0;TQ=[];trnEncolar(f);}};
+$('#inTGal').onchange=function(e){var f=Array.prototype.slice.call(e.target.files);e.target.value='';if(f.length){TQN=0;TQ=[];trnEncolar(f);}};
+$('#tPicker').onclick=abrirPicker;$('#tThumb').onclick=abrirPicker;$('#tGirar').onclick=girarEtiqueta;
+$('#tChips').onclick=function(e){var b=e.target.closest('.chip');if(!b||!F||!F.ocr||!F.ocr.an)return;usarCand(F.ocr.an.ord[+b.dataset.i]);};
+$('#tAprender').onclick=trnAprender;
+$('#tSaltar').onclick=function(){if(TQ.length)trnSiguiente();else{$('#tCard').classList.add('hidden');}};
+$('#tOlvidar').onclick=function(){confirmar('Borrar todo lo aprendido','Se olvidan las posiciones del número, la posición dentro del código de barras, las localidades enseñadas y las estadísticas.','Borrar',true).then(function(ok){if(!ok)return;tpls=[];jset('vol_tpl',tpls);cfg.bcLen=0;cfg.bcOff=0;cfg.locCp={};cfg.locAl={};cfg.trn={n:0,ok:0,loc:0,locOk:0};jset('vol_cfg',cfg);trnStats();toast('Borrado. Vuelve a empezar desde cero.',3000);});};
 
 /* ---------- nuevo día: pantalla limpia ---------- */
 function nuevoDia(){
@@ -1619,7 +1732,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&['v
 
 /* ---------- arranque ---------- */
 DB.open().then(function(){return DB.get('estado');}).then(function(e){if(e&&Array.isArray(e.lista)){S=e;S.rot=S.rot||[];S.pal=S.pal||[];mig(S.lista);if(S.ultimo)mig(S.ultimo.lista);}}).catch(function(){toast('Aviso: sin almacenamiento local, los datos se perderán al cerrar',5000);}).then(function(){
-  nuevoDia();iconos();renderLista();renderRLista();renderPLista();ver('vHome');try{restaurarBorrador();}catch(e){}buscarVersion();try{var vi=$('#verInfo');if(vi)vi.textContent='Versión '+BUILD;}catch(e){}
+  nuevoDia();iconos();renderLista();renderRLista();renderPLista();ver('vHome');trnStats();try{restaurarBorrador();}catch(e){}buscarVersion();try{var vi=$('#verInfo');if(vi)vi.textContent='Versión '+BUILD;}catch(e){}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 });
 })();
