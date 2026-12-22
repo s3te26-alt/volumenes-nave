@@ -121,6 +121,8 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
 .pwrap{flex:1;overflow:auto;background:#222;-webkit-overflow-scrolling:touch}
 .pin{position:relative;width:100%}
 .pin img{display:block;width:100%;height:auto}
+#pDraw{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;z-index:3}
+#pDraw.mov{pointer-events:none}
 .pb{position:absolute;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);border-radius:3px}
 .pb.cd{border-color:#3ddc84;background:rgba(61,220,132,.18)}
 .pb.bc{border-color:#4dabff;background:rgba(77,171,255,.2)}
@@ -348,12 +350,13 @@ input:focus,textarea:focus{outline:0;border-color:var(--pri)}
 
 <!-- PICKER -->
 <div class="overlay hidden" id="vPicker">
-  <header><span>Toca el nº de expedición</span><button class="btn ghost sm" id="pCerrar" style="color:#fff">Cerrar</button></header>
-  <div class="pwrap"><div class="pin" id="pin"><img id="pimg" alt=""><div id="pboxes"></div></div></div>
+  <header><span>Rodea con el dedo el nº de expedición</span><button class="btn ghost sm" id="pCerrar" style="color:#fff">Cerrar</button></header>
+  <div class="pwrap"><div class="pin" id="pin"><img id="pimg" alt=""><div id="pboxes"></div><canvas id="pDraw"></canvas></div></div>
   <footer>
     <div id="pSelTxt"></div>
     <button class="btn sec sm" id="pMenos" style="flex:0 0 56px">−</button>
     <button class="btn sec sm" id="pMas" style="flex:0 0 56px">+</button>
+    <button class="btn ghost sm" id="pModo" style="flex:0 0 auto">✋ Mover</button>
     <button class="btn sec sm" id="pGirar" style="flex:0 0 auto"><svg viewBox="0 0 24 24" style="width:18px;height:18px;vertical-align:-4px;margin-right:6px"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Girar</button>
     <button class="btn ghost sm" id="pMano">Escribir a mano</button>
     <button class="btn pri" id="pUsar" disabled>Usar selección</button>
@@ -779,23 +782,64 @@ function girarEtiqueta(){
 }
 
 /* ---------- picker ---------- */
-var P={sel:[],z:1};
+var PK={sel:[],z:1};
 function abrirPicker(){
   if(!F||!F.ocr)return;
   var an=F.ocr.an,us=an?an.units:[],W=F.ocr.W,H=F.ocr.H;
-  $('#pimg').src=F.ocr.url;P.sel=[];P.z=1;zoom();
+  $('#pimg').src=F.ocr.url;PK.sel=[];PK.z=2;zoom();
   $('#pboxes').innerHTML=us.map(function(u,i){return '<div class="pb'+(u.bc?' bc':u.cand?' cd':'')+'" data-i="'+i+'" style="left:'+(u.x0/W*100)+'%;top:'+(u.y0/H*100)+'%;width:'+((u.x1-u.x0)/W*100)+'%;height:'+((u.y1-u.y0)/H*100)+'%"></div>';}).join('');
-  selUI();$('#vPicker').classList.remove('hidden');
+  selUI();$('#vPicker').classList.remove('hidden');PD.mov=false;$('#pDraw').classList.remove('mov');$('#pModo').textContent='✋ Mover';
+  var im=$('#pimg');var aj=function(){ajustaDib();pintaDib();};if(im.complete)aj();else im.onload=aj;setTimeout(aj,80);
 }
-function zoom(){$('#pin').style.width=(P.z*100)+'%';}
-function selTexto(){var us=F.ocr.an.units;return fixD(P.sel.slice().sort(function(a,b){return a-b;}).map(function(i){return clean(us[i].t);}).join(''));}
+function zoom(){$('#pin').style.width=(PK.z*100)+'%';ajustaDib();}
+var PD={mov:false,pts:null,busy:false};
+function ajustaDib(){var c=$('#pDraw'),p=$('#pin');c.width=p.clientWidth;c.height=p.clientHeight;}
+function pintaDib(){var c=$('#pDraw'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);if(!PD.pts||PD.pts.length<2)return;
+  g.lineWidth=5;g.lineCap=g.lineJoin='round';g.strokeStyle='#ff2d2d';g.shadowColor='#fff';g.shadowBlur=3;g.beginPath();PD.pts.forEach(function(q,i){if(i)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1]);});g.stroke();}
+function posDib(e){var r=$('#pDraw').getBoundingClientRect();return [(e.clientX-r.left)*($('#pDraw').width/r.width),(e.clientY-r.top)*($('#pDraw').height/r.height)];}
+function finDib(){
+  var pts=PD.pts;PD.pts=null;if(!pts||pts.length<2){pintaDib();return;}
+  var c=$('#pDraw'),x0=1e9,y0=1e9,x1=0,y1=0;pts.forEach(function(q){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);});
+  if(x1-x0<14&&y1-y0<14){ /* un toque: elige la caja que haya debajo */
+    var r=c.getBoundingClientRect(),cx=r.left+x0/c.width*r.width,cy=r.top+y0/c.height*r.height;
+    var els=document.elementsFromPoint(cx,cy).filter(function(el){return el.classList&&el.classList.contains('pb');});
+    pintaDib();if(els[0]){var i=+els[0].dataset.i,k=PK.sel.indexOf(i);if(k>=0)PK.sel.splice(k,1);else PK.sel.push(i);selUI();}return;}
+  var W=F.ocr.W,H=F.ocr.H,sx=W/c.width,sy=H/c.height,pw=(x1-x0)*0.06,ph=(y1-y0)*0.15;
+  var bx0=Math.max(0,(x0-pw)*sx),by0=Math.max(0,(y0-ph)*sy),bx1=Math.min(W,(x1+pw)*sx),by1=Math.min(H,(y1+ph)*sy);
+  var us=F.ocr.an?F.ocr.an.units:[],sel=[];
+  us.forEach(function(u,i){var mx=(u.x0+u.x1)/2,my=(u.y0+u.y1)/2;if(mx>=bx0&&mx<=bx1&&my>=by0&&my<=by1)sel.push(i);});
+  leerZona(bx0,by0,bx1,by1,sel);}
+function pintaDibFin(){if(!PD.pts)pintaDib();}
+function leerZona(x0,y0,x1,y1,sel){
+  var src=F.ocr.src;if(!src){toast('No hay foto');return;}
+  var w=Math.max(8,Math.round(x1-x0)),h=Math.max(8,Math.round(y1-y0)),k=Math.max(1,Math.min(4,160/h)),cv=document.createElement('canvas');
+  cv.width=Math.round(w*k);cv.height=Math.round(h*k);var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(src,x0,y0,w,h,0,0,cv.width,cv.height);
+  var mine=F;PD.busy=true;$('#pSelTxt').textContent='Leyendo la zona marcada…';
+  ocr(cv,null).then(function(ws){
+    PD.busy=false;if(F!==mine)return;
+    ws.sort(function(a,b){return a.x0-b.x0;});
+    var txt=fixD(clean(ws.map(function(q){return q.t;}).join('')));
+    var runs=(txt.match(/\d{8,}/g)||[]);if(runs.length)txt=runs.sort(function(a,b){return b.length-a.length;})[0];
+    if(txt.length<4){$('#pSelTxt').textContent='';if(sel&&sel.length){PK.sel=sel;selUI();toast('Seleccionadas las palabras de la zona. Pulsa «Usar selección» si es correcto.',4000);}else toast('No he podido leer nada ahí. Rodéalo mejor, amplía la foto o escríbelo a mano.',4500);return;}
+    var c=null;try{if(F.ocr.an)c=crearCand(F.ocr.an,txt,x0,y0,x1,y1);}catch(e){c=null;}
+    usarCand(c||{text:txt});
+    $('#vPicker').classList.add('hidden');setEstado('ok','Número leído de la zona marcada: '+txt+'. Compruébalo.');
+  }).catch(function(){PD.busy=false;$('#pSelTxt').textContent='';if(sel&&sel.length){PK.sel=sel;selUI();}else toast('No se pudo leer la zona. Escribe el número a mano.',4000);});
+}
+(function(){var c=$('#pDraw');
+  c.addEventListener('pointerdown',function(e){if(PD.busy)return;e.preventDefault();try{c.setPointerCapture(e.pointerId);}catch(x){}PD.pts=[posDib(e)];PK.sel=[];selUI();});
+  c.addEventListener('pointermove',function(e){if(!PD.pts)return;e.preventDefault();PD.pts.push(posDib(e));pintaDib();});
+  c.addEventListener('pointerup',function(e){if(!PD.pts)return;e.preventDefault();PD.pts.push(posDib(e));finDib();});
+  c.addEventListener('pointercancel',function(){PD.pts=null;pintaDib();});
+  $('#pModo').onclick=function(){PD.mov=!PD.mov;c.classList.toggle('mov',PD.mov);this.textContent=PD.mov?'✏️ Dibujar':'✋ Mover';};})();
+function selTexto(){var us=F.ocr.an.units;return fixD(PK.sel.slice().sort(function(a,b){return a-b;}).map(function(i){return clean(us[i].t);}).join(''));}
 function selUI(){
-  Array.prototype.forEach.call(document.querySelectorAll('#pboxes .pb'),function(el){el.classList.toggle('on',P.sel.indexOf(+el.dataset.i)>=0);});
-  $('#pSelTxt').textContent=P.sel.length?selTexto():'';$('#pUsar').disabled=!P.sel.length;
+  Array.prototype.forEach.call(document.querySelectorAll('#pboxes .pb'),function(el){el.classList.toggle('on',PK.sel.indexOf(+el.dataset.i)>=0);});
+  $('#pSelTxt').textContent=PK.sel.length?selTexto():'';$('#pUsar').disabled=!PK.sel.length;
 }
 function usarSeleccion(){
   var an=F.ocr.an,us=an.units,txt=selTexto(),x0=1e9,y0=1e9,x1=0,y1=0;
-  P.sel.forEach(function(i){var u=us[i];x0=Math.min(x0,u.x0);y0=Math.min(y0,u.y0);x1=Math.max(x1,u.x1);y1=Math.max(y1,u.y1);});
+  PK.sel.forEach(function(i){var u=us[i];x0=Math.min(x0,u.x0);y0=Math.min(y0,u.y0);x1=Math.max(x1,u.x1);y1=Math.max(y1,u.y1);});
   var c=crearCand(an,txt,x0,y0,x1,y1);usarCand(c);
   $('#vPicker').classList.add('hidden');setEstado('ok','Número marcado. La app recordará dónde está en este tipo de etiqueta.');
   var fi=F.rot?null:$('#bultos input');if(fi)fi.focus();
@@ -1305,9 +1349,9 @@ $('#fotos').onclick=function(e){var b=e.target.closest('button');if(!b)return;F.
 $('#bBorrar').onclick=function(){confirmar('Eliminar','¿Eliminar la expedición '+$('#fNum').value+'?','Eliminar',true).then(function(ok){if(!ok)return;S.lista=S.lista.filter(function(e){return e.id!==F.id;});guardar();renderLista();ver('vLista');});};
 $('#items').onclick=function(e){var it=e.target.closest('.it');if(!it)return;var rec=S.lista.filter(function(x){return x.id===it.dataset.id;})[0];if(rec)abrirForm(rec);};
 /* picker */
-$('#pboxes').onclick=function(e){var b=e.target.closest('.pb');if(!b)return;var i=+b.dataset.i,k=P.sel.indexOf(i);if(k>=0)P.sel.splice(k,1);else P.sel.push(i);selUI();};
-$('#pMas').onclick=function(){P.z=Math.min(4,P.z+0.5);zoom();};
-$('#pMenos').onclick=function(){P.z=Math.max(1,P.z-0.5);zoom();};
+$('#pboxes').onclick=function(e){var b=e.target.closest('.pb');if(!b)return;var i=+b.dataset.i,k=PK.sel.indexOf(i);if(k>=0)PK.sel.splice(k,1);else PK.sel.push(i);selUI();};
+$('#pMas').onclick=function(){PK.z=Math.min(4,PK.z+0.5);zoom();};
+$('#pMenos').onclick=function(){PK.z=Math.max(1,PK.z-0.5);zoom();};
 $('#pUsar').onclick=usarSeleccion;
 $('#pCerrar').onclick=function(){$('#vPicker').classList.add('hidden');};
 $('#pMano').onclick=function(){$('#vPicker').classList.add('hidden');$(ID.num).focus();};
@@ -1524,7 +1568,7 @@ $('#bVaciarPLista').onclick=function(){confirmar('Vaciar lista','Se borrarán lo
 $('#bRecuperarPal').onclick=function(){confirmar('Recuperar palets y bultos','Se añadirán a la lista actual los '+S.palUltimo.lista.length+' registros de la última lista.','Recuperar').then(function(ok){if(!ok)return;S.pal=S.palUltimo.lista.concat(S.pal);S.palUltimo=null;guardar();renderPLista();$('#vAjustes').classList.add('hidden');toast('Recuperados');});};
 
 /* ---------- versión: se actualiza sola al abrir ---------- */
-var BUILD='2026-12-22-63';
+var BUILD='2026-12-22-64';
 function buscarVersion(){
   if(!navigator.onLine)return;
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
